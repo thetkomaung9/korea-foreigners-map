@@ -1,0 +1,20 @@
+# ကိုရီးယား နိုင်ငံခြားသား မြေပုံ
+
+`web/index.html` ကို double-click နှိပ်ရင် ကိုယ့်စက်မှာ တန်းကြည့်လို့ရပါတယ်။
+
+## Data update
+    python3 -m venv venv && source venv/bin/activate
+    pip install pandas openpyxl requests
+    python build.py --update
+
+မူရင်း data က သုံးလတစ်ခါ ထွက်ပါတယ်။ `build.py` က စုစုပေါင်းနဲ့ မြို့နယ်နာမည်တွေကို စစ်ပြီး မကိုက်ရင် web ကို မပြောင်းဘဲ ရပ်ပါတယ်။
+
+## Vercel
+1. ဒီ folder ကို GitHub repo အဖြစ် push လုပ်ပါ။
+2. vercel.com > Add New > Project > repo ကို Import > Deploy (setting ပြင်စရာမလို၊ `vercel.json` ပါပြီးသား)။
+3. GitHub repo > Actions > Update data > Run workflow ကို တစ်ခါနှိပ်စမ်းပါ။ အဲဒီနောက် နေ့တိုင်း သူ့ဘာသာစစ်ပြီး data အသစ်ရှိရင် Vercel က ပြန် deploy လုပ်ပါမယ်။
+4. Own domain: Vercel project > Settings > Domains မှာ ထည့်ပါ။
+
+## Source
+- လူဦးရေ: 법무부 출입국·외국인정책본부, 지역별 외국인(등록+거소) 현황 — 공공누리 제4유형 (출처표시, 상업적 이용금지, 변경금지)
+- နယ်နိမိတ်: 통계청 SGIS (공공누리 제1유형), 가공 vuski/admdongkor (CC BY 4.0), https://github.com/vuski/admdongkor — ရိုးရှင်းအောင် ပြုပြင်ထား

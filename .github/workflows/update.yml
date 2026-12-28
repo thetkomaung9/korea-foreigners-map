@@ -1,0 +1,25 @@
+name: Update data
+on:
+  schedule:
+    - cron: "17 1 * * *"   # နေ့တိုင်း ကိုရီးယားအချိန် 10:17
+  workflow_dispatch:        # Actions tab ကနေ ကိုယ်တိုင်နှိပ်လို့လည်းရ
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas openpyxl requests
+      - run: python build.py --update
+      - name: Commit when the data changed
+        run: |
+          git add data web/data.js
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update data"
+          git push

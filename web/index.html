@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ကိုရီးယား နိုင်ငံခြားသား မြေပုံ</title>
+<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts, choose any nationality, search districts and see rankings. Burmese interface, orange-red map on a deep teal sea.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10272d);--ink:light-dark(#12272c,#f1f5f4);--dim:light-dark(#53666b,#a9bcbf);--line:light-dark(#d9e0e1,#2b464d);--sea:#0f4652;--hot:#d85d3a;--soft:light-dark(#fff1e7,#1d3b43)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Myanmar","Noto Sans KR","Myanmar Sangam MN","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #f9bd97;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;height:100dvh}
+.map{position:relative;background:var(--sea);overflow:hidden;color:#fff}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.map path{stroke:#0f4652;stroke-width:.7;vector-effect:non-scaling-stroke;cursor:pointer}
+.map path:hover{stroke:#fff;stroke-width:2}
+.map path.on{stroke:#fff;stroke-width:3}
+#names{pointer-events:none}#names text{font-size:12px;font-weight:700;fill:#12272c;stroke:#fff;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central}#names .big{font-size:14px}
+.views{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.views button{min-width:44px;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:#fff;color:#12272c;cursor:pointer;font-size:14px}
+.key{position:absolute;left:12px;bottom:12px;font-size:13px;background:#0a343dd9;padding:8px 12px;border-radius:8px;pointer-events:none}
+.key p{margin:0;display:flex;align-items:center;gap:8px;line-height:1.5}.key i{width:18px;height:13px;border-radius:2px}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#12272c;border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px #0006;width:max-content;max-width:270px;font-size:15px;line-height:1.55}
+#tip[hidden]{display:none}#tip b{display:block}#tip div{display:flex;justify-content:space-between;gap:18px}#tip strong{font-size:17px}
+aside{overflow-y:auto;padding:20px 20px 28px}
+h1{font-size:24px;line-height:1.5;margin:0 0 12px}
+h2{font-size:17px;margin:24px 0 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button,select,input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px;font-size:16px}
+.seg button{cursor:pointer}.seg button[aria-pressed=true]{background:#ad3220;border-color:#ad3220;color:#fff;font-weight:700}
+select,input{margin-top:8px}
+.card{background:var(--soft);margin:18px -20px 0;padding:16px 20px}
+.card header{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.card header b{font-size:19px;line-height:1.4}.card small,.dim{color:var(--dim);font-size:14px}
+.card header button{border:0;background:none;min-width:44px;min-height:44px;font-size:22px;cursor:pointer;margin:-8px -10px 0 0}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 12px}
+.nums strong{display:block;font-size:34px;line-height:1.25;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:118px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:12px;background:var(--hot);border-radius:0 4px 4px 0;min-width:2px}
+.bar.my{font-weight:700}
+ol{list-style:none;margin:8px 0 0;padding:0}
+ol button{width:100%;min-height:44px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 2px;cursor:pointer;font-size:15px;line-height:1.4}
+ol button:hover{background:var(--soft)}ol button b{font-variant-numeric:tabular-nums}
+#more{width:100%;min-height:46px;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}footer p{margin:0 0 8px}
+@media(max-width:860px){main{display:block;height:auto}.map{height:66vh;height:66svh;min-height:400px}aside{overflow:visible}
+.map{height:78svh;min-height:480px}.map>svg{inset:60px 0 92px;height:calc(100% - 152px)}
+.views{left:6px;right:6px;top:8px;display:flex;justify-content:center;gap:5px}.views button{font-size:13px;padding:4px 6px;min-width:36px}
+.key{left:0;right:0;bottom:0;border-radius:0;display:flex;flex-wrap:wrap;gap:0 14px;min-height:88px;align-content:center;padding:6px 14px}.key p:first-child{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="map" id="map" aria-label="ကိုရီးယားမြေပုံ">
+<svg id="svg" role="group"><g id="g"></g><g id="names" aria-hidden="true"></g></svg>
+<div class="views"><button id="zin" aria-label="ချဲ့">+</button><button id="zout" aria-label="ချုံ့">−</button><button id="lang" aria-label="မြို့နာမည် ဘာသာစကား ပြောင်းရန်">EN</button><button id="vall">တစ်ပြည်လုံး</button><button id="vcap">ဆိုးလ်ဝန်းကျင်</button><button id="vbus">ဘူဆန်ဝန်းကျင်</button></div>
+<div class="key" id="key"></div>
+<div id="tip" hidden></div>
+</section>
+<aside>
+<h1>ကိုရီးယားမှာ မြန်မာ ဘယ်မြို့နယ်မှာ ဘယ်နှယောက်ရှိလဲ</h1>
+<div class="seg"><button id="bmy">မြန်မာ</button><button id="ball">နိုင်ငံခြားသားအားလုံး</button></div>
+<select id="sel" aria-label="တခြားနိုင်ငံ ရွေးရန်"></select>
+<section class="card" id="card" aria-live="polite"></section>
+<h2 id="lh"></h2>
+<input id="q" type="search" placeholder="မြို့နယ်ရှာရန် - 아산 / Asan" aria-label="မြို့နယ်ရှာရန်" autocomplete="off">
+<ol id="list"></ol><button id="more"></button>
+<footer>
+<p id="when"></p>
+<p>မှတ်ပုံတင်ထားသူ (등록외국인) နဲ့ နေရပ်လိပ်စာတင်ထားတဲ့ ကိုရီးယားနွယ်ဖွားနိုင်ငံခြားသား (거소신고) တွေ ပါပါတယ်။ ရက်တိုနေထိုင်သူနဲ့ စာရင်းမရှိသူတွေ မပါပါ။</p>
+<p>Data: <a id="src">법무부 출입국·외국인정책본부</a> (공공누리 제4유형)။ မြေပုံ: 통계청 SGIS, <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a> (CC BY 4.0), ရိုးရှင်းအောင် ပြုပြင်ထားသည်။</p>
+</footer>
+</aside>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const D=window.DATA,R=D.regions,C=D.countries,$=i=>document.getElementById(i),MY=C.indexOf('미얀마');
+const BN={'미얀마':'မြန်မာ','한국계중국인':'တရုတ် (ကိုရီးယားနွယ်)','베트남':'ဗီယက်နမ်','중국':'တရုတ်','우즈베키스탄':'ဥဇဘက်ကစ္စတန်','네팔':'နီပေါ','미국':'အမေရိကန်','캄보디아':'ကမ္ဘောဒီးယား','인도네시아':'အင်ဒိုနီးရှား','필리핀':'ဖိလစ်ပိုင်','타이':'ထိုင်း','몽골':'မွန်ဂိုလီးယား','스리랑카':'သီရိလင်္ကာ','방글라데시':'ဘင်္ဂလားဒေ့ရှ်','카자흐스탄':'ကာဇက်စတန်','한국계러시아인':'ရုရှား (ကိုရီးယားနွယ်)','일본':'ဂျပန်','라오스':'လာအို','캐나다':'ကနေဒါ','러시아(연방)':'ရုရှား','파키스탄':'ပါကစ္စတန်','타이완':'ထိုင်ဝမ်','인도':'အိန္ဒိယ','키르기즈':'ကာဂျစ်စတန်','오스트레일리아':'ဩစတြေးလျ'};
+const SB={'서울특별시':'ဆိုးလ်','부산광역시':'ဘူဆန်','대구광역시':'ဒယ်ဂူး','인천광역시':'အင်ချွန်း','대전광역시':'ဒယ်ဂျွန်း','울산광역시':'အူလ်ဆန်'};
+const RAMP=['#fde3cf','#f9bd97','#ef8f63','#d85d3a','#ad3220','#6f1512'];
+const f=n=>n.toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cn=i=>i<0?'နိုင်ငံခြားသားအားလုံး':BN[C[i]]||C[i];
+const val=(r,i)=>i<0?r.t:r.n[i]||0,full=r=>(r.sido+' '+r.name).trim(),pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'0%';
+let st={c:MY,r:-1,q:'',all:false},T={k:1,x:0,y:0},cuts=[],order=[];
+const svg=$('svg'),g=$('g'),tip=$('tip'),NS='http://www.w3.org/2000/svg';
+R.forEach((r,i)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',r.d);p.setAttribute('fill-rule','evenodd');p.dataset.i=i;r.p=p;g.append(p)});
+$('sel').innerHTML='<option value="">တခြားနိုင်ငံ ရွေးရန်</option>'+C.map((c,i)=>i===MY?'':`<option value="${i}">${esc(BN[c]?BN[c]+' · '+c:c)} (${f(D.sums[i])})</option>`).join('');
+$('when').textContent=`${D.period.replace('-',' ခုနှစ် ')} လကုန်စာရင်း။ မြို့နယ် ${R.length} ခု။`;$('src').href=D.url;
+
+const nice=v=>{if(v<=10)return Math.max(1,Math.round(v));const e=10**Math.floor(Math.log10(v)),m=v/e;return Math.round((m<1.25?1:m<1.75?1.5:m<2.5?2:m<4?3:m<6?5:m<8.5?7:10)*e)};
+function paint(){
+  const v=R.map(r=>val(r,st.c)).sort((a,b)=>a-b);
+  cuts=[...new Set([.35,.6,.78,.9,.97].map(q=>nice(v[Math.floor(q*(v.length-1))])))].filter(c=>c>0);
+  const col=n=>RAMP[Math.round(cuts.filter(c=>n>=c).length*5/Math.max(1,cuts.length))];
+  R.forEach(r=>{const n=val(r,st.c);r.p.setAttribute('fill',col(n));r.p.setAttribute('aria-label',full(r)+' '+f(n))});
+  const e=[0,...cuts];
+  $('key').innerHTML=`<p><b>${esc(cn(st.c))}</b> (ယောက်)</p>`+e.map((a,i)=>`<p><i style="background:${col(a)}"></i>${i<e.length-1?(e[i+1]-1>a?f(a)+' – '+f(e[i+1]-1):f(a)):f(a)+' နှင့်အထက်'}</p>`).reverse().join('');
+  order=R.map((r,i)=>i).sort((a,b)=>val(R[b],st.c)-val(R[a],st.c)||R[b].t-R[a].t);
+  $('bmy').setAttribute('aria-pressed',st.c===MY);$('ball').setAttribute('aria-pressed',st.c<0);
+  $('sel').value=st.c<0||st.c===MY?'':st.c;list();card();
+}
+function list(){
+  const q=st.q.trim().toLowerCase().replace(/\s+/g,'');
+  const hit=order.map((i,k)=>[i,k+1]).filter(([i])=>!q||(full(R[i])+R[i].en+(SB[R[i].sido]||'')).toLowerCase().replace(/[\s-]/g,'').includes(q.replace(/-/g,'')));
+  const n=st.all?hit.length:10;
+  $('lh').textContent=cn(st.c)+' အများဆုံး မြို့နယ်များ';
+  $('list').innerHTML=hit.slice(0,n).map(([i,k])=>`<li><button data-i="${i}"><span class="dim">${k}</span><span>${esc(full(R[i]))}<br><span class="dim">${esc(R[i].en)}</span></span><b>${f(val(R[i],st.c))}</b></button></li>`).join('')||'<li class="dim">ရှာမတွေ့ပါ။ ကိုရီးယားလို သို့ အင်္ဂလိပ်လို ရေးကြည့်ပါ။</li>';
+  $('more').hidden=hit.length<=10;$('more').textContent=st.all?'၁၀ ခုပဲ ပြရန်':`မြို့နယ် ${hit.length} ခုလုံး ပြရန်`;
+}
+function card(){
+  const r=R[st.r],t=r?r.t:D.total,n=r?r.n:Object.fromEntries(D.sums.map((s,i)=>[i,s])),m=n[MY]||0;
+  const man=r?r.m:R.reduce((a,x)=>[a[0]+x.m[0],a[1]+x.m[1]],[0,0]);
+  const top=Object.entries(n).map(([i,v])=>[+i,v]).sort((a,b)=>b[1]-a[1]),s=top.slice(0,8);
+  for(const i of [MY,st.c])if(i>=0&&n[i]&&!s.some(x=>x[0]===i))s.push([i,n[i]]);
+  $('card').innerHTML=`<header><div><b>${r?esc(full(r)):'ကိုရီးယား တစ်ပြည်လုံး'}</b><br><small>${r?esc(r.en):'မြေပုံပေါ်က မြို့နယ်ကို ထောက်ကြည့်ပါ၊ နှိပ်ရင် အသေးစိတ်ပေါ်ပါမယ်'}</small></div>${r?'<button id="x" aria-label="ပိတ်ရန်">×</button>':''}</header>
+<div class="nums"><div><small>မြန်မာ</small><strong>${f(m)}</strong><small>ကျား ${f(man[1])} · မ ${f(m-man[1])}</small></div><div><small>နိုင်ငံခြားသားအားလုံး</small><strong>${f(t)}</strong><small>ကျား ${f(man[0])} · မ ${f(t-man[0])}</small></div></div>`+
+  s.map(([i,v])=>`<div class="bar${i===MY?' my':''}"><span>${esc(cn(i))}</span><span><i style="width:${v/s[0][1]*100}%"></i></span><span>${f(v)}</span></div>`).join('')+
+  `<small>နိုင်ငံခြားသားထဲမှာ မြန်မာ ${pct(m,t)}</small>`;
+  if(r)$('x').onclick=()=>pick(-1);
+}
+function pick(i,go){
+  if(R[st.r])R[st.r].p.classList.remove('on');st.r=i;
+  if(R[i]){R[i].p.classList.add('on');g.append(R[i].p);if(go)fit(pad(R[i].b,2.2))}else tip.hidden=true;card();
+}
+/* zoom */
+const box=()=>svg.getBoundingClientRect();
+/* city names: a big city is one label until zoomed in, then its districts take over; overlapping names are left out */
+const METRO={'서울특별시':['서울','Seoul'],'부산광역시':['부산','Busan'],'대구광역시':['대구','Daegu'],'인천광역시':['인천','Incheon'],'대전광역시':['대전','Daejeon'],'울산광역시':['울산','Ulsan'],'전남광주통합특별시':['광주','Gwangju']};
+const groups={},names=$('names');let en=false,drawn='';
+const ITEMS=R.map(r=>{
+  const w=r.name.split(' '),e=r.en.split(' '),metro=METRO[r.sido]&&/구$/.test(r.name)&&METRO[r.sido],it={t:[w.at(-1)||'세종시',e.at(-1)],c:r.c,b:r.b,n:r.t};
+  const id=metro?r.sido:w.length>1?r.sido+w[0]:'';
+  if(id){const G=groups[id]??={t:metro||[w[0],e[0]],m:[],n:0,big:!!metro};G.m.push(it);G.n+=r.t;it.g=G}
+  return it;
+});
+for(const G of Object.values(groups)){const m=G.m;G.b=[Math.min(...m.map(x=>x.b[0])),Math.min(...m.map(x=>x.b[1])),Math.max(...m.map(x=>x.b[2])),Math.max(...m.map(x=>x.b[3]))];G.c=[0,1].map(i=>m.reduce((a,x)=>a+x.c[i],0)/m.length)}
+const ALL=[...Object.values(groups),...ITEMS].sort((a,b)=>!!b.big-!!a.big||b.n-a.n);
+function label(){
+  const k=T.k;if(drawn===k+'|'+en)return;drawn=k+'|'+en;
+  const open=G=>(G.b[2]-G.b[0])*k>(G.big?260:110),used=[],out=[];
+  for(const it of ALL){
+    if(it.m?open(it):it.g&&!open(it.g))continue;
+    const t=it.t[+en],z=it.big?14:12,w=t.length*z*(en?.62:1)+6,h=z+5,x=it.c[0]*k,y=it.c[1]*k;
+    if(!it.m&&w>(it.b[2]-it.b[0])*k*1.4)continue;
+    if(used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<(u[3]+h)/2))continue;
+    used.push([x,y,w,h]);out.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"${it.big?' class="big"':''}>${esc(t)}</text>`);
+  }
+  names.innerHTML=out.join('');
+}
+const put=()=>{g.setAttribute('transform',`translate(${T.x} ${T.y}) scale(${T.k})`);names.setAttribute('transform',`translate(${T.x} ${T.y})`);label()};
+$('lang').onclick=()=>{en=!en;$('lang').textContent=en?'한글':'EN';put()};
+const pad=(b,s)=>{const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,w=Math.max(b[2]-b[0],500)*s/2,h=Math.max(b[3]-b[1],500)*s/2;return[x-w,y-h,x+w,y+h]};
+let last;
+function fit(b){last=b;const s=box();T.k=Math.min(s.width/(b[2]-b[0]),s.height/(b[3]-b[1]));T.x=s.width/2-T.k*(b[0]+b[2])/2;T.y=s.height/2-T.k*(b[1]+b[3])/2;put()}
+function zoom(z,x,y){const k=Math.min(3,Math.max(.03,T.k*z));z=k/T.k;T.x=x-(x-T.x)*z;T.y=y-(y-T.y)*z;T.k=k;last=null;tip.hidden=true;put()}
+const span=t=>{const b=R.filter(t).map(r=>r.b);return[Math.min(...b.map(x=>x[0])),Math.min(...b.map(x=>x[1])),Math.max(...b.map(x=>x[2])),Math.max(...b.map(x=>x[3]))]};
+const V={all:pad(span(r=>!/옹진|울릉|신안/.test(r.name)),1.04),
+ cap:pad(span(r=>r.sido==='서울특별시'||/^(수원|성남|안양|안산|부천|광명|시흥|군포|의왕|과천|고양)시|^(부평|계양|남동|연수|미추홀)구/.test(r.name)),1.08),
+ bus:pad(span(r=>r.sido==='부산광역시'||/^(김해|양산|창원)시/.test(r.name)),1.1)};
+$('vall').onclick=()=>fit(V.all);$('vcap').onclick=()=>fit(V.cap);$('vbus').onclick=()=>fit(V.bus);
+$('zin').onclick=()=>{const s=box();zoom(1.6,s.width/2,s.height/2)};$('zout').onclick=()=>{const s=box();zoom(1/1.6,s.width/2,s.height/2)};
+svg.addEventListener('wheel',e=>{e.preventDefault();const s=box();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.002)),e.clientX-s.x,e.clientY-s.y)},{passive:false});
+const P=new Map();let moved=0,down=null;
+function show(i,e){
+  const r=R[i],s=$('map').getBoundingClientRect(),m=r.n[MY]||0;
+  tip.innerHTML=`<b>${esc(full(r))}</b><div><span>မြန်မာ</span><strong>${f(m)}</strong></div><div><span>နိုင်ငံခြားသား</span><strong>${f(r.t)}</strong></div>`+(st.c>=0&&st.c!==MY?`<div><span>${esc(cn(st.c))}</span><strong>${f(val(r,st.c))}</strong></div>`:'');
+  tip.hidden=false;const x=e.clientX-s.x,y=e.clientY-s.y,w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(s.width-w-8,x+16+w>s.width?x-w-16:x+16))+'px';tip.style.top=Math.max(8,y+16+h>s.height?y-h-16:y+16)+'px';
+}
+svg.addEventListener('pointerdown',e=>{if(!P.size)moved=0;P.set(e.pointerId,[e.clientX,e.clientY]);down=e.target.dataset.i});
+addEventListener('pointermove',e=>{
+  const p=P.get(e.pointerId);
+  if(!p){if(e.pointerType==='mouse'){const i=e.target.closest?.('#g path')?.dataset.i;i!=null?show(+i,e):tip.hidden=true}return}
+  const dx=e.clientX-p[0],dy=e.clientY-p[1];
+  if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){T.x+=dx;T.y+=dy;last=null;tip.hidden=true;put()}}
+  else{const o=[...P].find(([k])=>k!==e.pointerId)[1],s=box(),d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);moved=99;if(d0)zoom(d1/d0,o[0]-s.x,o[1]-s.y)}
+  P.set(e.pointerId,[e.clientX,e.clientY]);
+});
+addEventListener('pointerup',e=>{if(!P.delete(e.pointerId))return;if(moved<=6&&!P.size){if(down!=null){pick(+down);show(+down,e)}else pick(-1)}});
+addEventListener('pointercancel',e=>P.delete(e.pointerId));
+/* controls */
+$('bmy').onclick=()=>{st.c=MY;paint();save()};$('ball').onclick=()=>{st.c=-1;paint();save()};
+$('sel').onchange=e=>{st.c=e.target.value===''?MY:+e.target.value;paint();save()};
+$('q').oninput=e=>{st.q=e.target.value;list();save()};
+$('more').onclick=()=>{st.all=!st.all;list()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){tip.hidden=true;pick(+b.dataset.i,true);$(innerWidth<=860?'map':'card').scrollIntoView({block:'nearest'})}};
+const hot=window.claude?.hot;function save(){hot?.snapshot?.(()=>({c:C[st.c]||'',q:st.q}))}
+function start(d){if(d&&'c'in d){st.c=C.indexOf(d.c);st.q=d.q||'';$('q').value=st.q}paint()}
+hot?.ready?hot.ready(start):start(hot?.data);
+const ro=new ResizeObserver(()=>last&&fit(last));last=V.all;ro.observe(svg);
+}
+</script>
+</body>
+</html>
