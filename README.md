@@ -9,6 +9,10 @@
 
 မူရင်း data က သုံးလတစ်ခါ ထွက်ပါတယ်။ `build.py` က စုစုပေါင်းနဲ့ မြို့နယ်နာမည်တွေကို စစ်ပြီး မကိုက်ရင် web ကို မပြောင်းဘဲ ရပ်ပါတယ်။
 
+### ကိုယ်တိုင် စစ်ပြင်ရမယ့်အရာများ (auto-update မပါ)
+- `geo/make_offices.py`: လဝကရုံး လိပ်စာ၊ ဖုန်း၊ တာဝန်ခံဒေသ (immigration.go.kr/immigration/2057~2061)။ ပြင်ပြီး `python geo/make_offices.py && python build.py`
+- `web/index.html`: အလုပ်၊ အိမ်ငှား၊ ဖုန်းနံပါတ် စာမျက်နှာများ (2026-12-29 စစ်ထားသည်)
+
 ## Vercel
 1. ဒီ folder ကို GitHub repo အဖြစ် push လုပ်ပါ။
 2. vercel.com > Add New > Project > repo ကို Import > Deploy (setting ပြင်စရာမလို၊ `vercel.json` ပါပြီးသား)။
@@ -16,5 +20,5 @@
 4. Own domain: Vercel project > Settings > Domains မှာ ထည့်ပါ။
 
 ## Source
-- လူဦးရေ: 법무부 출입국·외국인정책본부, 지역별 외국인(등록+거소) 현황 — 공공누리 제4유형 (출처표시, 상업적 이용금지, 변경금지)
+- လူဦးရေ: 법무부 출입국·외국인정책본부, 지역별 외국인(등록+거소) 현황, 출입국외국인정책 통계월보 — 공공누리 제4유형 (출처표시, 상업적 이용금지, 변경금지)
 - နယ်နိမိတ်: 통계청 SGIS (공공누리 제1유형), 가공 vuski/admdongkor (CC BY 4.0), https://github.com/vuski/admdongkor — ရိုးရှင်းအောင် ပြုပြင်ထား

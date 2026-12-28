@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ကိုရီးယား နိုင်ငံခြားသား မြေပုံ</title>
-<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts, choose any nationality, search districts and see rankings. Burmese interface, orange-red map on a deep teal sea.">
+<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts by nationality and visa type, search districts, see rankings, and find the immigration office in charge. Tabs give help on work, renting a home and phone lines. Burmese interface, orange-red map on a deep teal sea.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10272d);--ink:light-dark(#12272c,#f1f5f4);--dim:light-dark(#53666b,#a9bcbf);--line:light-dark(#d9e0e1,#2b464d);--sea:#0f4652;--hot:#d85d3a;--soft:light-dark(#fff1e7,#1d3b43)}
@@ -22,7 +22,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;height:
 #names{pointer-events:none}#names text{font-size:12px;font-weight:700;fill:#12272c;stroke:#fff;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central}#names .big{font-size:14px}
 .views{position:absolute;right:12px;top:12px;display:grid;gap:6px}
 .views button{min-width:44px;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:#fff;color:#12272c;cursor:pointer;font-size:14px}
-.key{position:absolute;left:12px;bottom:12px;font-size:13px;background:#0a343dd9;padding:8px 12px;border-radius:8px;pointer-events:none}
+.key{position:absolute;right:12px;bottom:12px;font-size:13px;background:#0a343dd9;padding:8px 12px;border-radius:8px;pointer-events:none}
 .key p{margin:0;display:flex;align-items:center;gap:8px;line-height:1.5}.key i{width:18px;height:13px;border-radius:2px}
 #tip{position:absolute;pointer-events:none;background:#fff;color:#12272c;border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px #0006;width:max-content;max-width:270px;font-size:15px;line-height:1.55}
 #tip[hidden]{display:none}#tip b{display:block}#tip div{display:flex;justify-content:space-between;gap:18px}#tip strong{font-size:17px}
@@ -43,13 +43,22 @@ select,input{margin-top:8px}
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .bar i{display:block;height:12px;background:var(--hot);border-radius:0 4px 4px 0;min-width:2px}
 .bar.my{font-weight:700}
-ol{list-style:none;margin:8px 0 0;padding:0}
-ol button{width:100%;min-height:44px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 2px;cursor:pointer;font-size:15px;line-height:1.4}
-ol button:hover{background:var(--soft)}ol button b{font-variant-numeric:tabular-nums}
+#list{list-style:none;margin:8px 0 0;padding:0}
+#list button{width:100%;min-height:44px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 2px;cursor:pointer;font-size:15px;line-height:1.4}
+#list button:hover{background:var(--soft)}#list button b{font-variant-numeric:tabular-nums}
 #more{width:100%;min-height:46px;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+nav{display:flex;overflow-x:auto;gap:4px;margin:0 -20px 16px;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:-20px;background:var(--bg);z-index:2;scrollbar-width:none}
+nav a{flex:none;color:inherit;text-decoration:none;padding:12px 8px 9px;border-bottom:3px solid transparent;font-size:15px;white-space:nowrap}nav a[aria-current=page]{border-color:var(--hot);font-weight:700}
+[data-tab][hidden]{display:none}.lead{margin:0 0 12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}.box b{display:block;line-height:1.5}.box p{margin:4px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;margin:8px 6px 0 0;border-radius:8px;border:1px solid var(--line);background:none;color:inherit;text-decoration:none;font-size:15px;cursor:pointer}.btn.go{background:#ad3220;border-color:#ad3220;color:#fff}
+.guide h2{margin-top:22px}.guide ul,.guide .steps{margin:0;padding-left:22px}.guide li{margin:6px 0}.guide a:not(.btn){color:inherit}.guide .steps{list-style:decimal}
+.tel{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tel a{font-weight:700;font-size:18px;line-height:1.4;color:inherit}.tel p{margin:0;font-size:15px}
+.warn{background:var(--soft);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:15px}
+.pair{margin:0 0 10px}.pair button{min-height:44px;font-size:15px}
 footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}footer p{margin:0 0 8px}
 @media(max-width:860px){main{display:block;height:auto}.map{height:66vh;height:66svh;min-height:400px}aside{overflow:visible}
-.map{height:78svh;min-height:480px}.map>svg{inset:60px 0 92px;height:calc(100% - 152px)}
+.map{height:72svh;min-height:480px}.map>svg{inset:60px 0 92px;height:calc(100% - 152px)}
 .views{left:6px;right:6px;top:8px;display:flex;justify-content:center;gap:5px}.views button{font-size:13px;padding:4px 6px;min-width:36px}
 .key{left:0;right:0;bottom:0;border-radius:0;display:flex;flex-wrap:wrap;gap:0 14px;min-height:88px;align-content:center;padding:6px 14px}.key p:first-child{width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -63,15 +72,64 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <div class="key" id="key"></div>
 <div id="tip" hidden></div>
 </section>
-<aside>
+<aside id="side">
+<nav id="nav" aria-label="ကဏ္ဍများ"><a href="#people">လူဦးရေ</a><a href="#office">လဝကရုံး</a><a href="#work">အလုပ်</a><a href="#home">အိမ်ငှား</a><a href="#phone">အကူအညီဖုန်း</a></nav>
+<div data-tab="people">
 <h1>ကိုရီးယားမှာ မြန်မာ ဘယ်မြို့နယ်မှာ ဘယ်နှယောက်ရှိလဲ</h1>
 <div class="seg"><button id="bmy">မြန်မာ</button><button id="ball">နိုင်ငံခြားသားအားလုံး</button></div>
-<select id="sel" aria-label="တခြားနိုင်ငံ ရွေးရန်"></select>
+<select id="sel" aria-label="တခြားနိုင်ငံ သို့ visa ရွေးရန်"></select>
 <section class="card" id="card" aria-live="polite"></section>
 <h2 id="lh"></h2>
 <input id="q" type="search" placeholder="မြို့နယ်ရှာရန် - 아산 / Asan" aria-label="မြို့နယ်ရှာရန်" autocomplete="off">
 <ol id="list"></ol><button id="more"></button>
+</div>
+<div data-tab="office" class="guide" hidden>
+<h1>ကိုယ့်မြို့နယ်ရဲ့ လဝကရုံး</h1>
+<p class="lead">ကိုရီးယားမှာ အနီးဆုံးရုံးမဟုတ်ဘဲ <b>ကိုယ်နေတဲ့လိပ်စာကို တာဝန်ယူတဲ့ရုံး (관할)</b> ကို သွားရပါတယ်။ မြေပုံပေါ်မှာ ကိုယ့်မြို့နယ်ကို နှိပ်ပါ၊ ဒါမှမဟုတ် အောက်မှာ ရွေးပါ။</p>
+<button class="btn go" id="gps" hidden>အခုရှိတဲ့နေရာနဲ့ ရှာရန်</button>
+<select id="osel" aria-label="မြို့နယ်ရွေးရန်"></select>
+<p id="gmsg" class="dim" role="status"></p>
+<div id="office"></div>
+<div class="warn">ရုံးမသွားခင် <a href="https://www.hikorea.go.kr">HiKorea</a> မှာ ရက်ချိန်းယူပါ (방문예약)။ မသေချာရင် 1345 ကို မြန်မာလို မေးလို့ရပါတယ်။ နိုင်ငံကူးလက်မှတ်နဲ့ 외국인등록증 ယူသွားပါ။</div>
+<p class="dim">ရုံးစာရင်း: <a href="https://www.immigration.go.kr/immigration/2057/subview.do">출입국·외국인정책본부</a>, <span id="ochk"></span> မှာ စစ်ထားသည်။</p>
+</div>
+<div data-tab="work" class="guide" hidden>
+<h1>အလုပ်အကိုင်</h1>
+<p class="lead">အလုပ်မစခင် ကိုယ့် visa နဲ့ အဲဒီအလုပ် လုပ်ခွင့်ရှိမရှိ အရင်စစ်ပါ။ ခွင့်ပြုချက်မရှိဘဲ လုပ်မိရင် ဒဏ်ငွေနဲ့ visa ပြဿနာ ဖြစ်နိုင်ပါတယ်။</p>
+<h2>E-9 (စက်ရုံ၊ စိုက်ပျိုးရေး၊ ငါးဖမ်း စသည်)</h2>
+<ul><li>အလုပ်ရှင်ပြောင်းတာကို <b>고용센터 (အလုပ်အကိုင်ရုံး)</b> ကနေပဲ လုပ်ရပါတယ်။ ပွဲစားကို ပိုက်ဆံမပေးပါနဲ့။</li><li>စာချုပ်ပြီးတဲ့နေ့ကစပြီး <b>၁ လအတွင်း</b> ပြောင်းဖို့ လျှောက်ရပါတယ်။</li><li>လျှောက်ပြီး <b>၃ လအတွင်း</b> အလုပ်သစ်အတွက် ခွင့်ပြုချက်ရရပါမယ်။ မဟုတ်ရင် ပြန်ထွက်ရနိုင်ပါတယ်။ ဖျားနာ၊ ထိခိုက်မိတာမျိုးဆိုရင် 고용센터 ကို ချက်ချင်းပြောပါ။</li><li>ပြောင်းခွင့်အကြိမ်ရေ ကန့်သတ်ချက်ရှိပြီး စည်းမျဉ်းပြင်ဖို့ ဆွေးနွေးနေဆဲမို့ 1577-0071 မှာ နောက်ဆုံးအခြေအနေ မေးပါ။</li></ul>
+<h2>D-2, D-4 (ကျောင်းသား)</h2>
+<ul><li>အချိန်ပိုင်းအလုပ် <b>မစခင်</b> ခွင့်ပြုချက် (시간제취업 허가) ယူရပါတယ်။ ကျောင်းရဲ့ နိုင်ငံခြားသားကျောင်းသားရုံးက အတည်ပြုချက် လိုပါတယ်။</li><li>D-4 ဘာသာစကားသင်တန်းသားက ၆ လပြည့်မှ လျှောက်လို့ရပါတယ်။</li><li>တစ်ပတ် ဘယ်နှနာရီရလဲက သင်တန်း၊ အတန်း၊ TOPIK အဆင့်အလိုက် ကွာပါတယ်။</li></ul>
+<h2>တခြား visa</h2>
+<ul><li>G-1, F-1, F-3, D-10 တို့က အလုပ်လုပ်ဖို့ သီးခြားခွင့်ပြုချက် လိုတတ်ပါတယ်။ 1345 ကို အရင်မေးပါ။</li><li>F-2, F-5, F-6 တို့က လုပ်ခွင့် ပိုကျယ်ပါတယ်။</li></ul>
+<h2>လစာမရရင်၊ နှိပ်စက်ခံရရင်</h2>
+<ul><li>စာချုပ်၊ လစာစာရွက်၊ ဘဏ်စာရင်း၊ အလုပ်ချိန်မှတ်တမ်း၊ ဓာတ်ပုံတွေ သိမ်းထားပါ။</li><li>1350 (အလုပ်သမားဝန်ကြီးဌာန) ဒါမှမဟုတ် 1577-0071 ကို ဖုန်းဆက်ပါ။</li></ul>
+<a class="btn go" href="https://www.eps.go.kr">EPS (E-9)</a><a class="btn" href="https://www.work24.go.kr">고용24 အလုပ်ရှာရန်</a><a class="btn" href="https://www.hikorea.go.kr">HiKorea ခွင့်ပြုချက်</a>
+</div>
+<div data-tab="home" class="guide" hidden>
+<h1>အိမ်ငှားရင် စရန်ငွေ မဆုံးအောင်</h1>
+<h2>စာချုပ်မချုပ်ခင်</h2>
+<ul><li>လိုင်စင်ရှိတဲ့ အိမ်ခြံမြေရုံး (공인중개사) ကနေ ငှားပါ။</li><li><b>등기부등본</b> (အိမ်ပိုင်ဆိုင်မှုစာရွက်) မှာ ပိုင်ရှင်နာမည်နဲ့ ချေးငွေ (근저당) ရှိမရှိ ကြည့်ပါ။ <a href="https://www.iros.go.kr">iros.go.kr</a> မှာ ထုတ်လို့ရပါတယ်။</li><li>စာချုပ်ချုပ်သူက ပိုင်ရှင်အစစ် ဟုတ်မဟုတ် စစ်ပြီး ပိုက်ဆံကို ပိုင်ရှင်နာမည်နဲ့ ဘဏ်စာရင်းထဲပဲ လွှဲပါ။</li></ul>
+<h2>ပြောင်းပြီးရင်</h2>
+<ol class="steps"><li><b>체류지 변경신고</b> (လိပ်စာပြောင်းကြောင်း): ပြောင်းပြီး <b>၁၅ ရက်အတွင်း</b> လဝကရုံး၊ မြို့နယ်ရုံး ဒါမှမဟုတ် HiKorea မှာ တင်ပါ။ နောက်ကျရင် ဒဏ်ငွေရှိပါတယ်။</li><li><b>확정일자</b> (စာချုပ်ရက်စွဲတံဆိပ်): လိပ်စာတင်တဲ့နေ့မှာပဲ တစ်ခါတည်း ယူပါ။ အိမ်လေလံတင်ခံရရင် စရန်ငွေ ဦးစားပေးပြန်ရဖို့ နှစ်ခုလုံး လိုပါတယ်။</li><li><b>주택임대차 신고</b> (ငှားရမ်းမှုသတင်းပို့): စရန် ဝမ် သိန်း ၆၀၀ (6,000만원) ထက်များရင် ဒါမှမဟုတ် လခ ဝမ် ၃ သိန်း (30만원) ထက်များရင် စာချုပ်ချုပ်ပြီး <b>ရက် ၃၀ အတွင်း</b> တင်ရပါတယ်။ ပြည်နယ် (도) ထဲက 군 ဒေသတွေ မပါပါ။</li></ol>
+<h2>ဆက်နေချင်ရင်၊ စရန်ပြန်မရရင်</h2>
+<ul><li>စာချုပ်မပြည့်ခင် <b>၆ လကနေ ၂ လ</b> အတွင်း သက်တမ်းတိုးဖို့ တောင်းဆိုခွင့် တစ်ကြိမ်ရှိပါတယ်။ စာ ဒါမှမဟုတ် message နဲ့ ပြောပြီး သိမ်းထားပါ။</li><li>စရန်ပြန်မရခင် အိမ်ပြောင်း၊ လိပ်စာပြောင်း <b>မလုပ်ပါနဲ့ဦး</b>။ 132 (အခမဲ့ ဥပဒေအကူအညီ) ကို အရင်မေးပါ။</li></ul>
+<a class="btn go" href="https://www.easylaw.go.kr">ဥပဒေ ရှင်းလင်းချက် (easylaw)</a><a class="btn" href="https://www.hikorea.go.kr">HiKorea လိပ်စာပြောင်း</a>
+</div>
+<div data-tab="phone" class="guide" hidden>
+<h1>အကူအညီ ဖုန်းနံပါတ်များ</h1>
+<div class="tel"><a href="tel:119">119</a><p><b>မီး၊ ဆေးရုံကား၊ အရေးပေါ်လူနာ</b><br>၂၄ နာရီ၊ စကားပြန် ချိတ်ပေးနိုင်</p></div>
+<div class="tel"><a href="tel:112">112</a><p><b>ရဲ</b><br>ရိုက်နှက်မှု၊ ခိုးမှု၊ လိမ်လည်မှု</p></div>
+<div class="tel"><a href="tel:1345">1345</a><p><b>လဝက၊ visa (မြန်မာလိုရ)</b><br>ကြားရက် ၉ နာရီမှ ည ၁၀ နာရီ။ ညနေ ၆ နာရီနောက်ပိုင်း ကိုရီးယား၊ အင်္ဂလိပ်၊ တရုတ်ပဲ ရပါတယ်။ လစာမရ၊ နှိပ်စက်၊ passport သိမ်းခံရရင် တိုင်ကြားတဲ့ လိုင်း (1번) ရှိပါတယ်။</p></div>
+<div class="tel"><a href="tel:1577-0071">1577-0071</a><p><b>နိုင်ငံခြားသားအလုပ်သမား အကူအညီ (외국인력상담센터)</b><br>E-9၊ အလုပ်ပြောင်း၊ လစာ။ ၁၇ ဘာသာ</p></div>
+<div class="tel"><a href="tel:1350">1350</a><p><b>အလုပ်သမားဝန်ကြီးဌာန</b><br>လစာ၊ အနားယူကြေး၊ အလုပ်ထုတ်</p></div>
+<div class="tel"><a href="tel:1577-1366">1577-1366</a><p><b>Danuri (다누리콜센터)</b><br>မိသားစု၊ အိမ်တွင်းအကြမ်းဖက်မှု၊ အရေးပေါ်ခိုလှုံရာ။ ၂၄ နာရီ</p></div>
+<div class="tel"><a href="tel:132">132</a><p><b>အခမဲ့ ဥပဒေအကူအညီ (대한법률구조공단)</b><br>အိမ်စရန်၊ လစာ၊ တရားမှု</p></div>
+<div class="tel"><a href="tel:1577-1000">1577-1000</a><p><b>ကျန်းမာရေးအာမခံ (국민건강보험)</b></p></div>
+<div class="warn">စကားမပြောတတ်ရင် ဒီလိုပြောပါ: <b>"미얀마어 통역 부탁합니다"</b> (မြန်မာစကားပြန် ပေးပါ)</div>
+</div>
 <footer>
+<p><b>အခမဲ့၊ အကျိုးအမြတ်မယူပါ။ ဝန်ကြီးဌာနရဲ့ တရားဝင် website မဟုတ်ပါ။</b> အကူအညီစာမျက်နှာတွေက ယေဘုယျအချက်အလက်ပါ၊ ဥပဒေအကြံပေးချက် မဟုတ်ပါ။ စည်းမျဉ်းပြောင်းနိုင်လို့ 1345 မှာ အတည်ပြုပါ။</p>
 <p id="when"></p>
 <p>မှတ်ပုံတင်ထားသူ (등록외국인) နဲ့ နေရပ်လိပ်စာတင်ထားတဲ့ ကိုရီးယားနွယ်ဖွားနိုင်ငံခြားသား (거소신고) တွေ ပါပါတယ်။ ရက်တိုနေထိုင်သူနဲ့ စာရင်းမရှိသူတွေ မပါပါ။</p>
 <p>Data: <a id="src">법무부 출입국·외국인정책본부</a> (공공누리 제4유형)။ မြေပုံ: 통계청 SGIS, <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a> (CC BY 4.0), ရိုးရှင်းအောင် ပြုပြင်ထားသည်။</p>
@@ -86,12 +144,14 @@ const BN={'미얀마':'မြန်မာ','한국계중국인':'တရုတ်
 const SB={'서울특별시':'ဆိုးလ်','부산광역시':'ဘူဆန်','대구광역시':'ဒယ်ဂူး','인천광역시':'အင်ချွန်း','대전광역시':'ဒယ်ဂျွန်း','울산광역시':'အူလ်ဆန်'};
 const RAMP=['#fde3cf','#f9bd97','#ef8f63','#d85d3a','#ad3220','#6f1512'];
 const f=n=>n.toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const cn=i=>i<0?'နိုင်ငံခြားသားအားလုံး':BN[C[i]]||C[i];
-const val=(r,i)=>i<0?r.t:r.n[i]||0,full=r=>(r.sido+' '+r.name).trim(),pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'0%';
-let st={c:MY,r:-1,q:'',all:false},T={k:1,x:0,y:0},cuts=[],order=[];
+const VB={D1:'ယဉ်ကျေးမှု',D2:'ကျောင်းသား (တက္ကသိုလ်)',D3:'နည်းပညာသင်',D4:'ဘာသာစကား/သင်တန်း',D5:'သတင်းထောက်',D6:'ဘာသာရေး',D7:'ကုမ္ပဏီခွဲတာဝန်',D8:'ရင်းနှီးမြှုပ်နှံ',D9:'ကုန်သွယ်ရေး',D10:'အလုပ်ရှာ',E1:'ပါမောက္ခ',E2:'ဘာသာစကားဆရာ',E3:'သုတေသန',E4:'နည်းပညာလမ်းညွှန်',E5:'ပညာရှင်',E6:'အနုပညာ',E7:'ကျွမ်းကျင်အလုပ်',E8:'ရာသီအလိုက်အလုပ်',E9:'EPS အလုပ်သမား',E10:'သင်္ဘောသား',F1:'ဆွေမျိုးနဲ့နေ',F2:'နေထိုင်ခွင့်',F3:'မှီခိုမိသားစု',F4:'ကိုရီးယားနွယ်ဖွား',F5:'အမြဲနေ',F6:'အိမ်ထောင်ဖက်',G1:'အခြား',H1:'Working holiday',H2:'နွယ်ဖွားအလုပ်',B1:'visa မဲ့',B2:'ခရီးသည်',C3:'ရက်တိုလာရောက်',C4:'ရက်တိုအလုပ်'};
+const vn=s=>{const m=/^([A-H])(\d+)\(/.exec(s);return m?m[1]+'-'+m[2]+' '+(VB[m[1]+m[2]]||s.slice(s.indexOf('(')+1,-1)):'အခြား'};
+const cn=i=>i<0?'နိုင်ငံခြားသားအားလုံး':i>=1000?vn(D.visas[i-1000]):BN[C[i]]||C[i];
+const val=(r,i)=>i<0?r.t:i>=1000?r.v[i-1000]||0:r.n[i]||0,full=r=>(r.sido+' '+r.name).trim(),pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'0%';
+let st={c:MY,r:-1,q:'',all:false,by:'n'},T={k:1,x:0,y:0},cuts=[],order=[];
 const svg=$('svg'),g=$('g'),tip=$('tip'),NS='http://www.w3.org/2000/svg';
 R.forEach((r,i)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',r.d);p.setAttribute('fill-rule','evenodd');p.dataset.i=i;r.p=p;g.append(p)});
-$('sel').innerHTML='<option value="">တခြားနိုင်ငံ ရွေးရန်</option>'+C.map((c,i)=>i===MY?'':`<option value="${i}">${esc(BN[c]?BN[c]+' · '+c:c)} (${f(D.sums[i])})</option>`).join('');
+$('sel').innerHTML='<option value="">တခြားနိုင်ငံ သို့ visa ရွေးရန်</option><optgroup label="Visa (နိုင်ငံအားလုံး)">'+D.visas.map((v,i)=>`<option value="${1000+i}">${esc(vn(v))} (${f(D.vsums[i])})</option>`).join('')+'</optgroup><optgroup label="နိုင်ငံ">'+C.map((c,i)=>i===MY?'':`<option value="${i}">${esc(BN[c]?BN[c]+' · '+c:c)} (${f(D.sums[i])})</option>`).join('')+'</optgroup>';
 $('when').textContent=`${D.period.replace('-',' ခုနှစ် ')} လကုန်စာရင်း။ မြို့နယ် ${R.length} ခု။`;$('src').href=D.url;
 
 const nice=v=>{if(v<=10)return Math.max(1,Math.round(v));const e=10**Math.floor(Math.log10(v)),m=v/e;return Math.round((m<1.25?1:m<1.75?1.5:m<2.5?2:m<4?3:m<6?5:m<8.5?7:10)*e)};
@@ -117,13 +177,28 @@ function list(){
 function card(){
   const r=R[st.r],t=r?r.t:D.total,n=r?r.n:Object.fromEntries(D.sums.map((s,i)=>[i,s])),m=n[MY]||0;
   const man=r?r.m:R.reduce((a,x)=>[a[0]+x.m[0],a[1]+x.m[1]],[0,0]);
-  const top=Object.entries(n).map(([i,v])=>[+i,v]).sort((a,b)=>b[1]-a[1]),s=top.slice(0,8);
-  for(const i of [MY,st.c])if(i>=0&&n[i]&&!s.some(x=>x[0]===i))s.push([i,n[i]]);
+  const bars=(rows,name,on)=>rows.map(([i,v])=>`<div class="bar${on(i)?' my':''}"><span>${esc(name(i))}</span><span><i style="width:${v/rows[0][1]*100}%"></i></span><span>${f(v)}</span></div>`).join('');
+  const topOf=(o,keep)=>{const t=Object.entries(o).map(([i,v])=>[+i,v]).sort((a,b)=>b[1]-a[1]),s=t.slice(0,8);for(const i of keep)if(i>=0&&o[i]&&!s.some(x=>x[0]===i))s.push([i,o[i]]);return s};
+  let body;
+  if(st.by==='n')body=bars(topOf(n,[MY,st.c]),cn,i=>i===MY)+`<small>နိုင်ငံခြားသားထဲမှာ မြန်မာ ${pct(m,t)}</small>`;
+  else{
+    const v=r?r.v:Object.fromEntries(D.vsums.map((s,i)=>[i,s]));
+    body=(r?'':`<p style="margin:0 0 4px"><b>မြန်မာတွေရဲ့ visa</b> (တစ်ပြည်လုံး၊ ရက်တိုအပါ ${f(D.myvisa.total)})</p>`+bars(D.myvisa.n.slice(0,10),vn,()=>false)+'<p style="margin:14px 0 4px"><b>နိုင်ငံခြားသားအားလုံးရဲ့ visa</b></p>')+
+      bars(topOf(v,[st.c-1000]),i=>vn(D.visas[i]),i=>i===st.c-1000)+(r?'<small>ဒီမြို့နယ်က နိုင်ငံခြားသားအားလုံးရဲ့ visa ပါ။ မြန်မာသီးသန့် visa ကို မြို့နယ်အလိုက် မထုတ်ပြန်ပါ၊ တစ်ပြည်လုံးစာရင်းပဲ ရှိပါတယ်။</small>':'');
+  }
   $('card').innerHTML=`<header><div><b>${r?esc(full(r)):'ကိုရီးယား တစ်ပြည်လုံး'}</b><br><small>${r?esc(r.en):'မြေပုံပေါ်က မြို့နယ်ကို ထောက်ကြည့်ပါ၊ နှိပ်ရင် အသေးစိတ်ပေါ်ပါမယ်'}</small></div>${r?'<button id="x" aria-label="ပိတ်ရန်">×</button>':''}</header>
-<div class="nums"><div><small>မြန်မာ</small><strong>${f(m)}</strong><small>ကျား ${f(man[1])} · မ ${f(m-man[1])}</small></div><div><small>နိုင်ငံခြားသားအားလုံး</small><strong>${f(t)}</strong><small>ကျား ${f(man[0])} · မ ${f(t-man[0])}</small></div></div>`+
-  s.map(([i,v])=>`<div class="bar${i===MY?' my':''}"><span>${esc(cn(i))}</span><span><i style="width:${v/s[0][1]*100}%"></i></span><span>${f(v)}</span></div>`).join('')+
-  `<small>နိုင်ငံခြားသားထဲမှာ မြန်မာ ${pct(m,t)}</small>`;
+<div class="nums"><div><small>မြန်မာ</small><strong>${f(m)}</strong><small>ကျား ${f(man[1])} · မ ${f(m-man[1])}</small></div><div><small>နိုင်ငံခြားသားအားလုံး</small><strong>${f(t)}</strong><small>ကျား ${f(man[0])} · မ ${f(t-man[0])}</small></div></div>
+<div class="seg pair"><button id="byn" aria-pressed="${st.by==='n'}">နိုင်ငံအလိုက်</button><button id="byv" aria-pressed="${st.by==='v'}">Visa အလိုက်</button></div>${body}${r?`<br><a class="btn" href="#office">ဒီမြို့နယ်ရဲ့ လဝကရုံး</a>`:''}`;
+  $('byn').onclick=()=>{st.by='n';card();$('byn').focus()};$('byv').onclick=()=>{st.by='v';card();$('byv').focus()};
+  office();
   if(r)$('x').onclick=()=>pick(-1);
+}
+function office(){
+  $('osel').value=st.r;const r=R[st.r];
+  if(!r){$('office').innerHTML='';return}
+  const o=D.offices[r.o],sg=r.name.split(' ')[0]||'세종시',same=R.filter(x=>x.o===r.o),X=o.x.filter(x=>!x.only.length||x.only.includes(sg));
+  const one=(n,e,a,p,main)=>`<div class="box"><b>${esc(n)}</b>${e?`<span class="dim">${esc(e)} Immigration Office</span>`:''}<p>${esc(a)}</p><p>ဖုန်း ${esc(p)}</p><a class="btn${main?' go':''}" href="https://map.naver.com/p/search/${encodeURIComponent(a.split(' ').slice(0,5).join(' '))}">Naver Map လမ်းညွှန်</a><a class="btn" href="tel:${esc(p)}">ဖုန်းခေါ်ရန်</a></div>`;
+  $('office').innerHTML=`<h2>${esc(full(r))} (${esc(r.en)})</h2>`+one(o.n,o.e,o.a,o.p,true)+(X.length?'<h2>ပိုနီးနိုင်တဲ့ ဌာနခွဲများ</h2><p class="dim">လုပ်ပေးတဲ့ ကိစ္စ ကန့်သတ်ချက် ရှိနိုင်လို့ ဖုန်းအရင်ဆက်ပါ။</p>'+X.map(x=>one(x.n,'',x.a,x.p)).join(''):'')+`<p class="dim">ဒီရုံး တာဝန်ယူတဲ့ မြို့နယ်: ${esc([...new Set(same.map(x=>x.name.split(' ')[0]||'세종시'))].join(', '))}</p>`;
 }
 function pick(i,go){
   if(R[st.r])R[st.r].p.classList.remove('on');st.r=i;
@@ -158,7 +233,7 @@ const put=()=>{g.setAttribute('transform',`translate(${T.x} ${T.y}) scale(${T.k}
 $('lang').onclick=()=>{en=!en;$('lang').textContent=en?'한글':'EN';put()};
 const pad=(b,s)=>{const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,w=Math.max(b[2]-b[0],500)*s/2,h=Math.max(b[3]-b[1],500)*s/2;return[x-w,y-h,x+w,y+h]};
 let last;
-function fit(b){last=b;const s=box();T.k=Math.min(s.width/(b[2]-b[0]),s.height/(b[3]-b[1]));T.x=s.width/2-T.k*(b[0]+b[2])/2;T.y=s.height/2-T.k*(b[1]+b[3])/2;put()}
+function fit(b){last=b;const s=box(),w=s.width-(innerWidth>860?150:0);T.k=Math.min(w/(b[2]-b[0]),s.height/(b[3]-b[1]));T.x=w/2-T.k*(b[0]+b[2])/2;T.y=s.height/2-T.k*(b[1]+b[3])/2;put()}
 function zoom(z,x,y){const k=Math.min(3,Math.max(.03,T.k*z));z=k/T.k;T.x=x-(x-T.x)*z;T.y=y-(y-T.y)*z;T.k=k;last=null;tip.hidden=true;put()}
 const span=t=>{const b=R.filter(t).map(r=>r.b);return[Math.min(...b.map(x=>x[0])),Math.min(...b.map(x=>x[1])),Math.max(...b.map(x=>x[2])),Math.max(...b.map(x=>x[3]))]};
 const V={all:pad(span(r=>!/옹진|울릉|신안/.test(r.name)),1.04),
@@ -185,15 +260,43 @@ addEventListener('pointermove',e=>{
 });
 addEventListener('pointerup',e=>{if(!P.delete(e.pointerId))return;if(moved<=6&&!P.size){if(down!=null){pick(+down);show(+down,e)}else pick(-1)}});
 addEventListener('pointercancel',e=>P.delete(e.pointerId));
+/* tabs */
+$('osel').innerHTML='<option value="-1">မြို့နယ်ရွေးရန်</option>'+[...new Set(R.map(r=>r.sido))].map(sd=>`<optgroup label="${esc(sd)}">`+R.map((r,i)=>[r,i]).filter(([r])=>r.sido===sd).sort((a,b)=>a[0].name.localeCompare(b[0].name,'ko')).map(([r,i])=>`<option value="${i}">${esc(r.name||'세종시')} · ${esc(r.en)}</option>`).join('')+'</optgroup>').join('');
+$('osel').onchange=e=>{tip.hidden=true;pick(+e.target.value,true)};$('ochk').textContent=D.checked;
+const TABS=['people','office','work','home','phone'];let tab0=true;
+function route(){
+  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'people';
+  document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
+  document.querySelectorAll('#nav a').forEach(a=>{const on=a.hash==='#'+t;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)$('nav').scrollLeft=a.offsetLeft-60});
+  $('side').scrollTop=0;if((!tab0||location.hash)&&innerWidth<=860&&t!=='people')$('side').scrollIntoView();tab0=false;
+}
+addEventListener('hashchange',route);
+/* my location -> district. Worked out on the device; nothing is sent. WGS84 -> EPSG:5179 */
+function tm(lat,lon){
+  const d=Math.PI/180,a=6378137,F=1/298.257222101,e=F*(2-F),p=lat*d,l=(lon-127.5)*d,sn=Math.sin(p),cs=Math.cos(p),t=Math.tan(p)**2,q=e/(1-e),c=q*cs*cs,A=l*cs,N=a/Math.sqrt(1-e*sn*sn);
+  const M=p=>a*((1-e/4-3*e*e/64-5*e**3/256)*p-(3*e/8+3*e*e/32+45*e**3/1024)*Math.sin(2*p)+(15*e*e/256+45*e**3/1024)*Math.sin(4*p)-(35*e**3/3072)*Math.sin(6*p));
+  return [1e6+.9996*N*(A+(1-t+c)*A**3/6+(5-18*t+t*t+72*c-58*q)*A**5/120),2e6+.9996*(M(p)-M(38*d)+N*Math.tan(p)*(A*A/2+(5-t+9*c+4*c*c)*A**4/24+(61-58*t+t*t+600*c-330*q)*A**6/720))];
+}
+function locate(lat,lon){
+  const [x,y]=tm(lat,lon),X=(x-746000)/50,Y=(2069000-y)/50,P=svg.createSVGPoint();P.x=X;P.y=Y;
+  let i=R.findIndex(r=>r.p.isPointInFill(P));
+  if(i<0){let m=60;R.forEach((r,k)=>{const dx=Math.max(r.b[0]-X,0,X-r.b[2]),dy=Math.max(r.b[1]-Y,0,Y-r.b[3]),q=Math.hypot(dx,dy)+Math.hypot(r.c[0]-X,r.c[1]-Y)/1000;if(q<m){m=q;i=k}})}
+  return i;
+}
+if(self===top&&navigator.geolocation){
+  $('gps').hidden=false;
+  $('gps').onclick=()=>{$('gmsg').textContent='ရှာနေပါတယ်…';navigator.geolocation.getCurrentPosition(p=>{const i=locate(p.coords.latitude,p.coords.longitude);if(i<0){$('gmsg').textContent='ကိုရီးယားထဲက နေရာ မတွေ့ပါ။ အောက်မှာ မြို့နယ်ကို ရွေးပါ။';return}$('gmsg').textContent='တွေ့ပါပြီ။ မှတ်ပုံတင်ထားတဲ့လိပ်စာက တခြားမြို့နယ်ဆိုရင် အဲဒီမြို့နယ်ကို ရွေးပါ။';pick(i,true)},()=>{$('gmsg').textContent='တည်နေရာ မရပါ။ အောက်မှာ မြို့နယ်ကို ရွေးပါ။'},{timeout:10000})};
+}
 /* controls */
-$('bmy').onclick=()=>{st.c=MY;paint();save()};$('ball').onclick=()=>{st.c=-1;paint();save()};
-$('sel').onchange=e=>{st.c=e.target.value===''?MY:+e.target.value;paint();save()};
+$('bmy').onclick=()=>{st.c=MY;st.by='n';paint();save()};$('ball').onclick=()=>{st.c=-1;paint();save()};
+$('sel').onchange=e=>{st.c=e.target.value===''?MY:+e.target.value;if(st.c>=1000)st.by='v';else st.by='n';paint();save()};
 $('q').oninput=e=>{st.q=e.target.value;list();save()};
 $('more').onclick=()=>{st.all=!st.all;list()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){tip.hidden=true;pick(+b.dataset.i,true);$(innerWidth<=860?'map':'card').scrollIntoView({block:'nearest'})}};
-const hot=window.claude?.hot;function save(){hot?.snapshot?.(()=>({c:C[st.c]||'',q:st.q}))}
-function start(d){if(d&&'c'in d){st.c=C.indexOf(d.c);st.q=d.q||'';$('q').value=st.q}paint()}
+const hot=window.claude?.hot;function save(){hot?.snapshot?.(()=>({c:st.c>=1000?D.visas[st.c-1000]:C[st.c]||'',q:st.q}))}
+function start(d){if(d&&'c'in d){const v=D.visas.indexOf(d.c),k=C.indexOf(d.c);st.c=k<0&&v>=0?1000+v:k;st.q=d.q||'';$('q').value=st.q}paint()}
 hot?.ready?hot.ready(start):start(hot?.data);
+route();
 const ro=new ResizeObserver(()=>last&&fit(last));last=V.all;ro.observe(svg);
 }
 </script>
