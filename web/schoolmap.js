@@ -1,0 +1,55 @@
+/* Universities on the map: which visa route (VCI, e-visa, embassy) each one can use for Myanmar students.
+   Rules: 법무부 사증발급 안내매뉴얼 2026.1, 유학(D-2)·일반연수(D-4-1) 대상별 사증 발급 유형표 */
+{
+const $=i=>document.getElementById(i),S=window.SCHOOLS,M=window.kfm,NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TYPE={a:['#0b5fa5','VCI + e-visa ရ'],b:['#e07b00','မာစတာ/ဒေါက်တာ e-visa'],e:['#5d6b70','သံရုံးကနေပဲ'],x:['#111','visa ကန့်သတ်']};
+/* route[k] = [embassy, VCI, e-visa] */
+const kind=s=>s.s==='x'?'x':s.s==='a'?'a':s.s==='b'&&s.k!=='c'?'b':'e';
+const lang=s=>s.l===2||s.s==='x'?null:s.l===1?[1,s.s==='a',0]:0;
+const deg=s=>s.k==='g'?0:s.s==='x'?null:[1,s.s==='a',s.s==='a'];
+const grad=s=>s.k==='c'?0:s.s==='x'?null:[1,s.s==='a',s.s==='a'||s.s==='b'];
+const F=[['VCI ရတဲ့ကျောင်းများ (အားလုံး)',s=>s.s==='a'],['D-4 ဘာသာစကား: VCI ရ',s=>lang(s)&&lang(s)[1]],['D-2 ဘွဲ့/ဒီပလိုမာ: VCI, e-visa ရ',s=>deg(s)&&deg(s)[1]],['D-2 မာစတာ/ဒေါက်တာ: e-visa ရ',s=>grad(s)&&grad(s)[2]],['အသိအမှတ်ပြု ကျောင်းအားလုံး (인증대학)',s=>s.s==='a'||s.s==='b'],['visa ကန့်သတ်ခံ ကျောင်းများ',s=>s.s==='x'||s.l===2]];
+const sido=s=>{const w=s.a.split(' ')[0];return {'광주광역시':'광주','전라남도':'전남'}[w]||w.replace(/(특별자치시|특별자치도|특별시|광역시|도)$/,'').replace('충청북','충북').replace('충청남','충남').replace('경상북','경북').replace('경상남','경남')};
+let st={f:0,r:'',q:'',i:-1},on=false,T=null;
+const layer=document.createElementNS(NS,'g');layer.id='pins';$('svg').append(layer);
+S.forEach((s,i)=>{const g=document.createElementNS(NS,'g');g.dataset.s=i;const k=kind(s);g.innerHTML=`<circle r="14" fill="transparent"/>`+(k==='x'?'<circle r="7" fill="#111"/><path d="M-3-3L3 3M3-3L-3 3" class="cross"/>':`<circle r="${k==='a'?8:6}" fill="${TYPE[k][0]}"/>`);s.g=g});
+[...S].sort((a,b)=>'xeba'.indexOf(kind(a))-'xeba'.indexOf(kind(b))).forEach(s=>layer.append(s.g));
+const shown=()=>S.map((s,i)=>i).filter(i=>{const s=S[i],q=st.q.trim().toLowerCase().replace(/[\s-]/g,'');return F[st.f][1](s)&&(!st.r||sido(s)===st.r)&&(!q||(s.n+s.e+s.a).toLowerCase().replace(/[\s-]/g,'').includes(q))});
+function place(){if(!on||!T)return;layer.setAttribute('transform',`translate(${T.x} ${T.y})`);const b=T.k>.35?1.35:T.k>.15?1.15:.85;S.forEach(s=>s.g.setAttribute('transform',`translate(${(s.c[0]*T.k).toFixed(1)} ${(s.c[1]*T.k).toFixed(1)}) scale(${b})`))}
+const cell=(r,j)=>r[j]?'<b class="yes">✓ ရ</b>':'<span class="dim">✕</span>';
+const line=(t,r)=>r===0?'':r===null?`<tr><td>${t}</td><td colspan="3"><b class="nope">visa ကန့်သတ်ထား</b></td></tr>`:`<tr><td>${t}</td><td>${cell(r,1)}</td><td>${cell(r,2)}</td><td>${cell(r,0)}</td></tr>`;
+function card(){
+  const s=S[st.i];if(!s){$('sc').innerHTML='';return}
+  const a=s.s==='a';
+  $('sc').innerHTML=`<div class="box pick"><b class="sn">${esc(s.n)}</b><span class="dim">${esc(s.e)}</span><p>${esc(s.a)}</p>
+<table class="rt"><thead><tr><th>သင်တန်း</th><th>VCI</th><th>e-visa</th><th>သံရုံး</th></tr></thead><tbody>${line('D-4 ဘာသာစကား',lang(s))}${line('D-2 ဘွဲ့/ဒီပလိုမာ',deg(s))}${line('D-2 မာစတာ/ဒေါက်တာ',grad(s))}</tbody></table>
+${lang(s)===0?'<p class="dim">ဘာသာစကားသင်တန်း အသိအမှတ်ပြုစာရင်းထဲ မပါပါ။ D-4 ရမရ ကျောင်းကို မေးပါ။</p>':''}
+<p>${s.s==='x'?'<b>၂၀၂၆ ဒုတိယစာသင်နှစ်ဝက်ကနေ ၁ နှစ် visa အသစ်ထုတ်ပေးတာ ကန့်သတ်ထားပါတယ်။</b>':a?'<b>우수 인증대</b>: သံရုံးမှာ ငွေကြေးအထောက်အထား မလိုပါ။':s.s==='b'?'<b>인증대학</b>: မြန်မာကျောင်းသားက ငွေကြေးအထောက်အထား တင်ရပါမယ်။':''}</p>
+<a class="btn go" href="https://${esc(s.w)}">ကျောင်း website</a><a class="btn" href="tel:${esc(s.p)}">${esc(s.p)}</a><a class="btn" href="https://map.naver.com/p/search/${encodeURIComponent(s.n)}">Naver Map</a>${s.s==='x'?'':`<a class="btn" href="#student" id="s-go">စာရွက်စာရင်းကြည့်ရန်</a>`}</div>`;
+  if($('s-go'))$('s-go').onclick=()=>window.kfmStudent?.(a);
+}
+function draw(){
+  const L=shown(),set=new Set(L);S.forEach((s,i)=>{s.g.style.display=set.has(i)?'':'none';s.g.classList.toggle('on',i===st.i)});
+  $('sn').textContent=`ကျောင်း ${L.length} ကျောင်း`;
+  $('sl').innerHTML=L.sort((a,b)=>'abex'.indexOf(kind(S[a]))-'abex'.indexOf(kind(S[b]))||S[a].n.localeCompare(S[b].n,'ko')).map(i=>`<button class="srow" data-i="${i}"><i style="background:${TYPE[kind(S[i])][0]}"></i><span>${esc(S[i].n)}<br><span class="dim">${esc(S[i].e)} · ${esc(S[i].a.split(' ').slice(0,2).join(' '))}</span></span></button>`).join('')||'<p class="dim">မတွေ့ပါ။ ကိုရီးယားလို သို့ အင်္ဂလိပ်လို ရှာကြည့်ပါ။</p>';
+}
+function pick(i,go){st.i=i;draw();card();if(i>=0){layer.append(S[i].g);if(go){const c=S[i].c;M.fit(M.pad([c[0],c[1],c[0],c[1]],3))}if(innerWidth<=860&&go)$('map').scrollIntoView({block:'nearest'});else $('sc').scrollIntoView({block:'nearest'})}}
+$('box-schools').innerHTML=`<select id="sf" aria-label="visa အမျိုးအစား">${F.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select>
+<select id="sr" aria-label="ဒေသ"><option value="">ဒေသအားလုံး</option>${[...new Set(S.map(sido))].sort((a,b)=>a.localeCompare(b,'ko')).map(x=>`<option>${esc(x)}</option>`).join('')}</select>
+<input id="sq" type="search" placeholder="ကျောင်းနာမည် - 선문 / Sun Moon" aria-label="ကျောင်းရှာရန်" autocomplete="off"><div id="sc" aria-live="polite"></div><h2 id="sn"></h2><div id="sl"></div>
+<h2>VCI နဲ့ e-visa ဘာကွာလဲ</h2>
+<div class="box"><b>VCI (사증발급인정서)</b><ol class="steps"><li>ကျောင်းဝင်ခွင့်ရပြီး ကျောင်းကို စာရွက်တွေ ပို့ပါ။</li><li><b>ကျောင်းက</b> ကိုရီးယားလဝကရုံးမှာ လျှောက်ပေးပါတယ်။ ကိုယ်တိုင် လျှောက်လို့မရပါ။</li><li>VCI နံပါတ်ရရင် ရန်ကုန် ကိုရီးယားသံရုံးကို <b>အရင်ဆက်သွယ်ပြီး ရက်ချိန်းယူ</b>၊ visa လျှောက်ပါ။</li></ol><p>VCI ရတိုင်း visa သေချာတာ မဟုတ်ပါ။ သံရုံးက စာရွက်အစစ်အမှန် ထပ်စစ်ပါတယ်။</p></div>
+<div class="box"><b>e-visa (전자비자)</b><ol class="steps"><li><b>ကျောင်းက</b> visa.go.kr မှာ online လျှောက်ပေးပါတယ်။</li><li>ခွင့်ပြုရင် visa.go.kr မှာ ထုတ်ယူပြီး print ထုတ်ပါ။ သံရုံးကို visa လျှောက်ဖို့ သွားစရာမလိုပါ။</li></ol><p><b>D-4 ဘာသာစကားသင်တန်းမှာ e-visa မရပါ။</b></p></div>
+<div class="warn"><b>ကျောင်းကို အရင်မေးပါ။</b> ဒီမြေပုံက စည်းမျဉ်းအရ ကျောင်း <b>လျှောက်ပေးခွင့်ရှိမရှိ</b> ပြတာပါ။ မြန်မာကျောင်းသားအတွက် တကယ်လျှောက်ပေးမပေး ကျောင်းက ဆုံးဖြတ်ပါတယ်။ မေးရန်: <span lang="ko">"미얀마 학생에게 사증발급인정서나 전자비자를 신청해 주시나요?"</span></div>
+<p>စာရင်းက ၂၀၂၆ မတ်လ – ၂၀၂၇ ဖေဖော်ဝါရီအတွက်ပါ။ ၂၀၂၇ မတ်လကစပြီး ပြောင်းနိုင်လို့ ၂၀၂၇ ဖေဖော်ဝါရီမှာ ပြန်စစ်ပါ။ အမှတ်အသားက ပင်မကျောင်းဝင်းကို ပြထားပါတယ်။</p>
+<p class="dim">အရင်းအမြစ်: <a href="https://www.moj.go.kr/bbs/moj/182/490757/download.do">법무부·교육부 인증대학 명단 (2026.2.12)</a>, <a href="https://www.mofa.go.kr/mm-ko/brd/m_20822/view.do?seq=39">သံရုံး 우수 인증대 စာရင်း (2026.10)</a>, <a href="https://www.cnfgc.or.kr/common/static/pdf/visa/visaIssuanceGuide.pdf">법무부 사증발급 매뉴얼 (2026.1)</a>, <a href="https://www.data.go.kr/data/15138981/fileData.do">교육부 대학 좌표</a></p>`;
+$('sf').onchange=e=>{st.f=+e.target.value;st.i=-1;draw();card();zoomRegion()};$('sr').onchange=e=>{st.r=e.target.value;st.i=-1;draw();card();zoomRegion()};$('sq').oninput=e=>{st.q=e.target.value;draw()};
+function zoomRegion(){const L=shown();if(!st.r||!L.length){M.fit(M.home);return}const x=L.map(i=>S[i].c[0]),y=L.map(i=>S[i].c[1]);M.fit(M.pad([Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)],1.35))}
+$('sl').onclick=e=>{const b=e.target.closest('.srow');if(b)pick(+b.dataset.i,true)};
+layer.addEventListener('click',e=>{const g=e.target.closest('[data-s]');if(g){$('tip').hidden=true;pick(+g.dataset.s)}});
+layer.addEventListener('pointermove',e=>{const g=e.target.closest('[data-s]');if(!g||e.pointerType!=='mouse'||e.buttons)return;e.stopPropagation();const s=S[g.dataset.s],k=kind(s),t=$('tip'),b=$('map').getBoundingClientRect();t.innerHTML=`<b>${esc(s.n)}</b>${esc(s.e)}<br><strong>${TYPE[k][1]}</strong>`;t.hidden=false;const x=e.clientX-b.x,y=e.clientY-b.y;t.style.left=Math.max(8,x+16+t.offsetWidth>b.width?x-t.offsetWidth-16:x+16)+'px';t.style.top=Math.max(8,y+16+t.offsetHeight>b.height?y-t.offsetHeight-16:y+16)+'px'});
+M.put=t=>{T=t;place()};
+M.tab=t=>{const n=t==='schools';if(n===on)return;on=n;$('svg').classList.toggle('school',on);layer.style.display=on?'':'none';if(on){place();draw();$('key').innerHTML='<p><b>ကျောင်း visa လမ်းကြောင်း</b></p>'+Object.values(TYPE).map(([c,x])=>`<p><i style="background:${c};border-radius:50%;width:13px;outline:1.5px solid #fff"></i>${x}</p>`).join('')}else M.key()};
+layer.style.display='none';M.refresh();
+}
