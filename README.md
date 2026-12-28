@@ -12,7 +12,7 @@
 
 ### ကိုယ်တိုင် စစ်ပြင်ရမယ့်အရာများ (auto-update မပါ)
 - `geo/make_offices.py`: လဝကရုံး လိပ်စာ၊ ဖုန်း၊ တာဝန်ခံဒေသ (immigration.go.kr/immigration/2057~2061)။ ပြင်ပြီး `python geo/make_offices.py && python build.py`
-- `geo/make_schools.py`: VCI / e-visa ကျောင်းစာရင်း။ နှစ်တိုင်း ဖေဖော်ဝါရီမှာ 교육부 စာရင်းအသစ်ထွက်ရင် ပြင်ပြီး `pip install pyproj && python geo/make_schools.py`
+- `geo/make_schools.py`: ECU (VCL) / e-visa ကျောင်းစာရင်း။ နှစ်တိုင်း ဖေဖော်ဝါရီမှာ 교육부 စာရင်းအသစ်ထွက်ရင် ပြင်ပြီး `pip install pyproj && python geo/make_schools.py`
 - `web/help.js`: visa အမှတ်ဇယား (E-7-4, F-2-7)၊ ကျောင်းသားစာရွက်စာရင်း၊ ရက်စွဲ၊ TB ဆေးရုံ၊ ကိုရီးယားစာကြောင်းများ။ E-7-4 ဇယားကို နှစ်တိုင်း ဇန်နဝါရီမှာ၊ ကျောင်းသားရက်စွဲကို စာသင်နှစ်တိုင်း ပြင်ပါ
 - `web/index.html`: အလုပ်၊ အိမ်ငှား၊ ဖုန်းနံပါတ် စာမျက်နှာများ (2026-12-29 စစ်ထားသည်)
 

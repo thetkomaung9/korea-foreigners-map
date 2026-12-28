@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ကိုရီးယား နိုင်ငံခြားသား မြေပုံ</title>
-<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts by nationality and visa type, search districts, see rankings, and find the immigration office in charge. A school map shows which universities can use a VCI or e-visa for Myanmar students. Tabs give a document checklist for new students, visa points calculators (E-7-4, F-2-7), Korean phrases and ready messages, and help on work, renting and phone lines. Burmese interface, orange-red map on a deep teal sea.">
+<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts by nationality and visa type, search districts, see rankings, and find the immigration office in charge. A school map shows which universities can use a VCL (visa confirmation letter) or e-visa for Myanmar students. Tabs give a document checklist for new students, visa points calculators (E-7-4, F-2-7), Korean phrases and ready messages, and help on work, renting and phone lines. Burmese interface, orange-red map on a deep teal sea.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10272d);--ink:light-dark(#12272c,#f1f5f4);--dim:light-dark(#53666b,#a9bcbf);--line:light-dark(#d9e0e1,#2b464d);--sea:#0f4652;--hot:#d85d3a;--soft:light-dark(#fff1e7,#1d3b43);--good:light-dark(#0b7a4b,#6fdca8);--bad:light-dark(#b3261e,#ff9d8f)}
@@ -85,7 +85,7 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <div id="tip" hidden></div>
 </section>
 <aside id="side">
-<nav id="nav" aria-label="ကဏ္ဍများ"><a href="#people">လူဦးရေ</a><a href="#schools">ကျောင်းမြေပုံ</a><a href="#student">ကျောင်းလာမယ်</a><a href="#points">Visa အမှတ်</a><a href="#office">လဝကရုံး</a><a href="#work">အလုပ်</a><a href="#home">အိမ်ငှား</a><a href="#korean">ကိုရီးယားစာ</a><a href="#phone">အကူအညီဖုန်း</a></nav>
+<nav id="nav" aria-label="ကဏ္ဍများ"><a href="#people">လူဦးရေ</a><a href="#schools">ECU ကျောင်း</a><a href="#student">ကျောင်းလာမယ်</a><a href="#points">Visa အမှတ်</a><a href="#office">လဝကရုံး</a><a href="#work">အလုပ်</a><a href="#home">အိမ်ငှား</a><a href="#korean">ကိုရီးယားစာ</a><a href="#phone">အကူအညီဖုန်း</a></nav>
 <div data-tab="people">
 <h1>ကိုရီးယားမှာ မြန်မာ ဘယ်မြို့နယ်မှာ ဘယ်နှယောက်ရှိလဲ</h1>
 <div class="seg"><button id="bmy">မြန်မာ</button><button id="ball">နိုင်ငံခြားသားအားလုံး</button></div>
@@ -105,7 +105,7 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <div class="warn">ရုံးမသွားခင် <a href="https://www.hikorea.go.kr">HiKorea</a> မှာ ရက်ချိန်းယူပါ (방문예약)။ မသေချာရင် 1345 ကို မြန်မာလို မေးလို့ရပါတယ်။ နိုင်ငံကူးလက်မှတ်နဲ့ 외국인등록증 ယူသွားပါ။</div>
 <p class="dim">ရုံးစာရင်း: <a href="https://www.immigration.go.kr/immigration/2057/subview.do">출입국·외국인정책본부</a>, <span id="ochk"></span> မှာ စစ်ထားသည်။</p>
 </div>
-<div data-tab="schools" class="guide" hidden><h1>VCI, e-visa ရတဲ့ ကိုရီးယားတက္ကသိုလ်များ</h1><p class="lead">အစက်ကလေးကို နှိပ်ရင် မြန်မာကျောင်းသားအတွက် ဘယ်လမ်းကြောင်းနဲ့ visa လျှောက်လို့ရလဲ ပေါ်ပါမယ်။</p><div id="box-schools"></div></div>
+<div data-tab="schools" class="guide" hidden><h1>VCL ထုတ်ပေးနိုင်တဲ့ ECU တက္ကသိုလ်များ</h1><p class="lead">အစက်ကလေးကို နှိပ်ရင် မြန်မာကျောင်းသားအတွက် ဘယ်လမ်းကြောင်းနဲ့ visa လျှောက်လို့ရလဲ ပေါ်ပါမယ်။</p><div id="box-schools"></div></div>
 <div data-tab="student" class="guide" hidden><h1>မြန်မာကနေ ကိုရီးယားကို ကျောင်းလာမယ့်သူများအတွက်</h1><p class="lead">ကိုယ့်အခြေအနေကို ရွေးပါ။ ရန်ကုန် ကိုရီးယားသံရုံးမှာ တင်ရမယ့် စာရွက်စာရင်းကို ထုတ်ပေးပါမယ်။ အမှန်ခြစ်ထားတာ ဒီဖုန်းမှာ သိမ်းထားပါတယ်။</p><div id="box-student"></div></div>
 <div data-tab="points" class="guide" hidden><h1>Visa အမှတ် တွက်ရန်</h1><div id="box-points"></div></div>
 <div data-tab="korean" class="guide" hidden><h1>ဘာသာစကား အကူအညီ</h1><div id="box-korean"></div></div>
