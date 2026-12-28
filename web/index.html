@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ကိုရီးယား နိုင်ငံခြားသား မြေပုံ</title>
-<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts by nationality and visa type, search districts, see rankings, and find the immigration office in charge. Tabs give help on work, renting a home and phone lines. Burmese interface, orange-red map on a deep teal sea.">
+<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts by nationality and visa type, search districts, see rankings, and find the immigration office in charge. Tabs give a document checklist for new students, visa points calculators (E-7-4, F-2-7), Korean phrases and ready messages, and help on work, renting and phone lines. Burmese interface, orange-red map on a deep teal sea.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10272d);--ink:light-dark(#12272c,#f1f5f4);--dim:light-dark(#53666b,#a9bcbf);--line:light-dark(#d9e0e1,#2b464d);--sea:#0f4652;--hot:#d85d3a;--soft:light-dark(#fff1e7,#1d3b43)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10272d);--ink:light-dark(#12272c,#f1f5f4);--dim:light-dark(#53666b,#a9bcbf);--line:light-dark(#d9e0e1,#2b464d);--sea:#0f4652;--hot:#d85d3a;--soft:light-dark(#fff1e7,#1d3b43);--good:light-dark(#0b7a4b,#6fdca8);--bad:light-dark(#b3261e,#ff9d8f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Myanmar","Noto Sans KR","Myanmar Sangam MN","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
@@ -47,8 +47,8 @@ select,input{margin-top:8px}
 #list button{width:100%;min-height:44px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px 2px;cursor:pointer;font-size:15px;line-height:1.4}
 #list button:hover{background:var(--soft)}#list button b{font-variant-numeric:tabular-nums}
 #more{width:100%;min-height:46px;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
-nav{display:flex;overflow-x:auto;gap:4px;margin:0 -20px 16px;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:-20px;background:var(--bg);z-index:2;scrollbar-width:none}
-nav a{flex:none;color:inherit;text-decoration:none;padding:12px 8px 9px;border-bottom:3px solid transparent;font-size:15px;white-space:nowrap}nav a[aria-current=page]{border-color:var(--hot);font-weight:700}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 18px}
+nav a{display:grid;place-items:center;text-align:center;min-height:46px;color:inherit;text-decoration:none;padding:4px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.35}nav a[aria-current=page]{background:#ad3220;border-color:#ad3220;color:#fff;font-weight:700}
 [data-tab][hidden]{display:none}.lead{margin:0 0 12px}
 .box{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}.box b{display:block;line-height:1.5}.box p{margin:4px 0}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;margin:8px 6px 0 0;border-radius:8px;border:1px solid var(--line);background:none;color:inherit;text-decoration:none;font-size:15px;cursor:pointer}.btn.go{background:#ad3220;border-color:#ad3220;color:#fff}
@@ -56,6 +56,15 @@ nav a{flex:none;color:inherit;text-decoration:none;padding:12px 8px 9px;border-b
 .tel{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tel a{font-weight:700;font-size:18px;line-height:1.4;color:inherit}.tel p{margin:0;font-size:15px}
 .warn{background:var(--soft);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:15px}
 .pair{margin:0 0 10px}.pair button{min-height:44px;font-size:15px}
+.fld{display:block;margin:12px 0;font-size:15px}.fld select,.fld input,textarea{margin-top:4px}textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:10px 12px;font:16px/1.6 "Noto Sans KR",sans-serif;resize:vertical}
+.tick{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}.tick input{width:22px;height:22px;min-height:0;margin:2px 0 0;padding:0;accent-color:#ad3220}.tick small{color:var(--dim);font-size:14px}
+details{border:1px solid var(--line);border-radius:10px;padding:0 14px;margin:12px 0}summary{cursor:pointer;min-height:46px;padding:10px 0;font-weight:700;font-size:15px}details[open]{padding-bottom:12px}
+.result{background:var(--soft);margin:20px -20px;padding:16px 20px}.score{display:flex;align-items:baseline;gap:10px}.score strong{font-size:48px;line-height:1.1;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:12px;background:var(--line);border-radius:6px;margin:10px 0}.meter i{display:block;height:100%;background:var(--hot);border-radius:6px}.meter em{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink)}
+.verdict{font-weight:700;font-size:17px;margin:12px 0}.verdict::before{content:"✕ "}.verdict.ok::before{content:"✓ "}
+.req{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:6px 0;font-size:15px}.req.no b:first-child{color:var(--bad)}.req.ok b:first-child{color:var(--good)}
+.news,.phr{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:10px 0;text-decoration:none;font:inherit;font-size:15px;cursor:pointer}.news span,.phr span,.phr b{display:block}.phr b{font-size:17px}
+dialog{border:0;border-radius:14px;width:min(92vw,640px);padding:28px;background:#fff;color:#12272c;text-align:center}dialog::backdrop{background:#0a343dcc}#big-k{font:700 clamp(30px,8vw,54px)/1.35 "Noto Sans KR",sans-serif;margin:0 0 14px;word-break:keep-all}
 footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}footer p{margin:0 0 8px}
 @media(max-width:860px){main{display:block;height:auto}.map{height:66vh;height:66svh;min-height:400px}aside{overflow:visible}
 .map{height:72svh;min-height:480px}.map>svg{inset:60px 0 92px;height:calc(100% - 152px)}
@@ -73,7 +82,7 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <div id="tip" hidden></div>
 </section>
 <aside id="side">
-<nav id="nav" aria-label="ကဏ္ဍများ"><a href="#people">လူဦးရေ</a><a href="#office">လဝကရုံး</a><a href="#work">အလုပ်</a><a href="#home">အိမ်ငှား</a><a href="#phone">အကူအညီဖုန်း</a></nav>
+<nav id="nav" aria-label="ကဏ္ဍများ"><a href="#people">လူဦးရေ</a><a href="#student">ကျောင်းလာမယ်</a><a href="#points">Visa အမှတ်</a><a href="#office">လဝကရုံး</a><a href="#work">အလုပ်</a><a href="#home">အိမ်ငှား</a><a href="#korean">ကိုရီးယားစာ</a><a href="#phone">အကူအညီဖုန်း</a></nav>
 <div data-tab="people">
 <h1>ကိုရီးယားမှာ မြန်မာ ဘယ်မြို့နယ်မှာ ဘယ်နှယောက်ရှိလဲ</h1>
 <div class="seg"><button id="bmy">မြန်မာ</button><button id="ball">နိုင်ငံခြားသားအားလုံး</button></div>
@@ -89,10 +98,13 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <button class="btn go" id="gps" hidden>အခုရှိတဲ့နေရာနဲ့ ရှာရန်</button>
 <select id="osel" aria-label="မြို့နယ်ရွေးရန်"></select>
 <p id="gmsg" class="dim" role="status"></p>
-<div id="office"></div>
+<div id="box-office"></div>
 <div class="warn">ရုံးမသွားခင် <a href="https://www.hikorea.go.kr">HiKorea</a> မှာ ရက်ချိန်းယူပါ (방문예약)။ မသေချာရင် 1345 ကို မြန်မာလို မေးလို့ရပါတယ်။ နိုင်ငံကူးလက်မှတ်နဲ့ 외국인등록증 ယူသွားပါ။</div>
 <p class="dim">ရုံးစာရင်း: <a href="https://www.immigration.go.kr/immigration/2057/subview.do">출입국·외국인정책본부</a>, <span id="ochk"></span> မှာ စစ်ထားသည်။</p>
 </div>
+<div data-tab="student" class="guide" hidden><h1>မြန်မာကနေ ကိုရီးယားကို ကျောင်းလာမယ့်သူများအတွက်</h1><p class="lead">ကိုယ့်အခြေအနေကို ရွေးပါ။ ရန်ကုန် ကိုရီးယားသံရုံးမှာ တင်ရမယ့် စာရွက်စာရင်းကို ထုတ်ပေးပါမယ်။ အမှန်ခြစ်ထားတာ ဒီဖုန်းမှာ သိမ်းထားပါတယ်။</p><div id="box-student"></div></div>
+<div data-tab="points" class="guide" hidden><h1>Visa အမှတ် တွက်ရန်</h1><div id="box-points"></div></div>
+<div data-tab="korean" class="guide" hidden><h1>ဘာသာစကား အကူအညီ</h1><div id="box-korean"></div></div>
 <div data-tab="work" class="guide" hidden>
 <h1>အလုပ်အကိုင်</h1>
 <p class="lead">အလုပ်မစခင် ကိုယ့် visa နဲ့ အဲဒီအလုပ် လုပ်ခွင့်ရှိမရှိ အရင်စစ်ပါ။ ခွင့်ပြုချက်မရှိဘဲ လုပ်မိရင် ဒဏ်ငွေနဲ့ visa ပြဿနာ ဖြစ်နိုင်ပါတယ်။</p>
@@ -104,6 +116,7 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <ul><li>G-1, F-1, F-3, D-10 တို့က အလုပ်လုပ်ဖို့ သီးခြားခွင့်ပြုချက် လိုတတ်ပါတယ်။ 1345 ကို အရင်မေးပါ။</li><li>F-2, F-5, F-6 တို့က လုပ်ခွင့် ပိုကျယ်ပါတယ်။</li></ul>
 <h2>လစာမရရင်၊ နှိပ်စက်ခံရရင်</h2>
 <ul><li>စာချုပ်၊ လစာစာရွက်၊ ဘဏ်စာရင်း၊ အလုပ်ချိန်မှတ်တမ်း၊ ဓာတ်ပုံတွေ သိမ်းထားပါ။</li><li>1350 (အလုပ်သမားဝန်ကြီးဌာန) ဒါမှမဟုတ် 1577-0071 ကို ဖုန်းဆက်ပါ။</li></ul>
+<h2>Visa အဆင့်တက်လမ်း</h2><p>အလုပ်သမား: E-9 → <a href="#points">E-7-4</a> → F-2 → F-5<br>ကျောင်းသား: D-2 → D-10 (အလုပ်ရှာ) → E-7 → <a href="#points">F-2-7</a> → F-5</p>
 <a class="btn go" href="https://www.eps.go.kr">EPS (E-9)</a><a class="btn" href="https://www.work24.go.kr">고용24 အလုပ်ရှာရန်</a><a class="btn" href="https://www.hikorea.go.kr">HiKorea ခွင့်ပြုချက်</a>
 </div>
 <div data-tab="home" class="guide" hidden>
@@ -136,6 +149,7 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 </footer>
 </aside>
 </main>
+<dialog id="big" aria-labelledby="big-k"><p id="big-k" lang="ko"></p><p id="big-m"></p><button class="btn go" id="big-s">အသံထွက်</button><button class="btn" id="big-x">ပိတ်ရန်</button></dialog>
 <script src="data.js"></script>
 <script>
 {
@@ -152,7 +166,7 @@ let st={c:MY,r:-1,q:'',all:false,by:'n'},T={k:1,x:0,y:0},cuts=[],order=[];
 const svg=$('svg'),g=$('g'),tip=$('tip'),NS='http://www.w3.org/2000/svg';
 R.forEach((r,i)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',r.d);p.setAttribute('fill-rule','evenodd');p.dataset.i=i;r.p=p;g.append(p)});
 $('sel').innerHTML='<option value="">တခြားနိုင်ငံ သို့ visa ရွေးရန်</option><optgroup label="Visa (နိုင်ငံအားလုံး)">'+D.visas.map((v,i)=>`<option value="${1000+i}">${esc(vn(v))} (${f(D.vsums[i])})</option>`).join('')+'</optgroup><optgroup label="နိုင်ငံ">'+C.map((c,i)=>i===MY?'':`<option value="${i}">${esc(BN[c]?BN[c]+' · '+c:c)} (${f(D.sums[i])})</option>`).join('')+'</optgroup>';
-$('when').textContent=`${D.period.replace('-',' ခုနှစ် ')} လကုန်စာရင်း။ မြို့နယ် ${R.length} ခု။`;$('src').href=D.url;
+$('when').textContent=`မြို့နယ်စာရင်း ${D.period} လကုန် (သုံးလတစ်ခါထွက်)၊ မြန်မာ visa စာရင်း ${D.visa_period} လကုန် (လစဉ်ထွက်)။ နောက်ဆုံးစစ်ခဲ့တဲ့ရက် ${D.checked_on}။`;$('src').href=D.url;
 
 const nice=v=>{if(v<=10)return Math.max(1,Math.round(v));const e=10**Math.floor(Math.log10(v)),m=v/e;return Math.round((m<1.25?1:m<1.75?1.5:m<2.5?2:m<4?3:m<6?5:m<8.5?7:10)*e)};
 function paint(){
@@ -183,7 +197,7 @@ function card(){
   if(st.by==='n')body=bars(topOf(n,[MY,st.c]),cn,i=>i===MY)+`<small>နိုင်ငံခြားသားထဲမှာ မြန်မာ ${pct(m,t)}</small>`;
   else{
     const v=r?r.v:Object.fromEntries(D.vsums.map((s,i)=>[i,s]));
-    body=(r?'':`<p style="margin:0 0 4px"><b>မြန်မာတွေရဲ့ visa</b> (တစ်ပြည်လုံး၊ ရက်တိုအပါ ${f(D.myvisa.total)})</p>`+bars(D.myvisa.n.slice(0,10),vn,()=>false)+'<p style="margin:14px 0 4px"><b>နိုင်ငံခြားသားအားလုံးရဲ့ visa</b></p>')+
+    body=(r?'':`<p style="margin:0 0 4px"><b>မြန်မာတွေရဲ့ visa</b> (တစ်ပြည်လုံး၊ ${D.visa_period}၊ ရက်တိုအပါ ${f(D.myvisa.total)})</p>`+bars(D.myvisa.n.slice(0,10),vn,()=>false)+'<p style="margin:14px 0 4px"><b>နိုင်ငံခြားသားအားလုံးရဲ့ visa</b></p>')+
       bars(topOf(v,[st.c-1000]),i=>vn(D.visas[i]),i=>i===st.c-1000)+(r?'<small>ဒီမြို့နယ်က နိုင်ငံခြားသားအားလုံးရဲ့ visa ပါ။ မြန်မာသီးသန့် visa ကို မြို့နယ်အလိုက် မထုတ်ပြန်ပါ၊ တစ်ပြည်လုံးစာရင်းပဲ ရှိပါတယ်။</small>':'');
   }
   $('card').innerHTML=`<header><div><b>${r?esc(full(r)):'ကိုရီးယား တစ်ပြည်လုံး'}</b><br><small>${r?esc(r.en):'မြေပုံပေါ်က မြို့နယ်ကို ထောက်ကြည့်ပါ၊ နှိပ်ရင် အသေးစိတ်ပေါ်ပါမယ်'}</small></div>${r?'<button id="x" aria-label="ပိတ်ရန်">×</button>':''}</header>
@@ -195,10 +209,10 @@ function card(){
 }
 function office(){
   $('osel').value=st.r;const r=R[st.r];
-  if(!r){$('office').innerHTML='';return}
+  if(!r){$('box-office').innerHTML='';return}
   const o=D.offices[r.o],sg=r.name.split(' ')[0]||'세종시',same=R.filter(x=>x.o===r.o),X=o.x.filter(x=>!x.only.length||x.only.includes(sg));
   const one=(n,e,a,p,main)=>`<div class="box"><b>${esc(n)}</b>${e?`<span class="dim">${esc(e)} Immigration Office</span>`:''}<p>${esc(a)}</p><p>ဖုန်း ${esc(p)}</p><a class="btn${main?' go':''}" href="https://map.naver.com/p/search/${encodeURIComponent(a.split(' ').slice(0,5).join(' '))}">Naver Map လမ်းညွှန်</a><a class="btn" href="tel:${esc(p)}">ဖုန်းခေါ်ရန်</a></div>`;
-  $('office').innerHTML=`<h2>${esc(full(r))} (${esc(r.en)})</h2>`+one(o.n,o.e,o.a,o.p,true)+(X.length?'<h2>ပိုနီးနိုင်တဲ့ ဌာနခွဲများ</h2><p class="dim">လုပ်ပေးတဲ့ ကိစ္စ ကန့်သတ်ချက် ရှိနိုင်လို့ ဖုန်းအရင်ဆက်ပါ။</p>'+X.map(x=>one(x.n,'',x.a,x.p)).join(''):'')+`<p class="dim">ဒီရုံး တာဝန်ယူတဲ့ မြို့နယ်: ${esc([...new Set(same.map(x=>x.name.split(' ')[0]||'세종시'))].join(', '))}</p>`;
+  $('box-office').innerHTML=`<h2>${esc(full(r))} (${esc(r.en)})</h2>`+one(o.n,o.e,o.a,o.p,true)+(X.length?'<h2>ပိုနီးနိုင်တဲ့ ဌာနခွဲများ</h2><p class="dim">လုပ်ပေးတဲ့ ကိစ္စ ကန့်သတ်ချက် ရှိနိုင်လို့ ဖုန်းအရင်ဆက်ပါ။</p>'+X.map(x=>one(x.n,'',x.a,x.p)).join(''):'')+`<p class="dim">ဒီရုံး တာဝန်ယူတဲ့ မြို့နယ်: ${esc([...new Set(same.map(x=>x.name.split(' ')[0]||'세종시'))].join(', '))}</p>`;
 }
 function pick(i,go){
   if(R[st.r])R[st.r].p.classList.remove('on');st.r=i;
@@ -263,11 +277,11 @@ addEventListener('pointercancel',e=>P.delete(e.pointerId));
 /* tabs */
 $('osel').innerHTML='<option value="-1">မြို့နယ်ရွေးရန်</option>'+[...new Set(R.map(r=>r.sido))].map(sd=>`<optgroup label="${esc(sd)}">`+R.map((r,i)=>[r,i]).filter(([r])=>r.sido===sd).sort((a,b)=>a[0].name.localeCompare(b[0].name,'ko')).map(([r,i])=>`<option value="${i}">${esc(r.name||'세종시')} · ${esc(r.en)}</option>`).join('')+'</optgroup>').join('');
 $('osel').onchange=e=>{tip.hidden=true;pick(+e.target.value,true)};$('ochk').textContent=D.checked;
-const TABS=['people','office','work','home','phone'];let tab0=true;
+const TABS=['people','student','points','office','work','home','korean','phone'];let tab0=true;
 function route(){
   const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'people';
   document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
-  document.querySelectorAll('#nav a').forEach(a=>{const on=a.hash==='#'+t;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)$('nav').scrollLeft=a.offsetLeft-60});
+  document.querySelectorAll('#nav a').forEach(a=>{const on=a.hash==='#'+t;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('side').scrollTop=0;if((!tab0||location.hash)&&innerWidth<=860&&t!=='people')$('side').scrollIntoView();tab0=false;
 }
 addEventListener('hashchange',route);
@@ -300,5 +314,6 @@ route();
 const ro=new ResizeObserver(()=>last&&fit(last));last=V.all;ro.observe(svg);
 }
 </script>
+<script src="help.js"></script>
 </body>
 </html>

@@ -16,6 +16,7 @@ jobs:
       - run: pip install pandas openpyxl requests
       - run: python build.py --update
       - name: Commit when the data changed
+        if: always()
         run: |
           git add data web/data.js
           git diff --cached --quiet && exit 0

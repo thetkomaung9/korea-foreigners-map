@@ -3,11 +3,13 @@
   data/source.xlsx    5.1 မြို့နယ် x နိုင်ငံ
   data/visa.xlsx      5.2 မြို့နယ် x visa
   data/national.xlsx  နိုင်ငံ x visa (တစ်ပြည်လုံး၊ လစဉ် 통계월보)
+  data/notices.json   ကိုရီးယားသံရုံး (ရန်ကုန်) ရဲ့ visa ကြေညာချက်များ
 
   python build.py            data/ ထဲက ဖိုင်တွေကိုသုံးပြီး web/data.js ပြန်ထုတ်
   python build.py --update   ဝန်ကြီးဌာန website က နောက်ဆုံးထွက် file ကို download ဆွဲပြီး ပြန်ထုတ်
 """
 import argparse
+import datetime as dt
 import html
 import json
 import re
@@ -21,6 +23,9 @@ FILES = {k: ROOT / "data" / f"{k}.xlsx" for k in ("source", "visa", "national")}
 META = ROOT / "data" / "source.json"
 SITE = "https://www.immigration.go.kr"
 LIST = SITE + "/bbs/immigration/227/artclList.do"
+NOTICE = "https://www.mofa.go.kr/mm-ko/brd/m_20822/"
+NOTICES = ROOT / "data" / "notices.json"
+MONTHLY = re.compile(r"(\d{4})년\s*(\d{1,2})월\s*출입국\s*외국인정책\s*통계월보")
 TITLE = re.compile(r"지역별 외국인\s*\(등록\+거소\)\s*현황\s*\((\d{4})년\s*(\d{1,2})월말")
 LINK = re.compile(r'<a[^>]*href="([^"]*)"[^>]*>(.*?)</a>', re.S)
 
@@ -53,13 +58,10 @@ def update():
         r.raise_for_status()
         return r
 
-    post = month = None
+    post = month = None          # ဒေသစာရင်းက သုံးလတစ်ခါ၊ နိုင်ငံ x visa က လစဉ်
     for page in range(1, 9):
         text = get(LIST, params={"page": page}).text
-        post = post or find_post(text)
-        if post:   # လစဉ်စာရင်းကို ဒေသစာရင်းနဲ့ တူတဲ့လကိုပဲ ယူ
-            y, m = post[1].split("-")
-            month = month or find_post(text, re.compile(rf"({y})년\s*0?({int(m)})월\s*출입국\s*외국인정책\s*통계월보"))
+        post, month = post or find_post(text), month or find_post(text, MONTHLY)
         if post and month:
             break
     if not post or not month:
@@ -76,13 +78,37 @@ def update():
             sys.exit(f"xlsx file မဟုတ်ပါ: {u}")
         new[k] = FILES[k].with_suffix(".new.xlsx")
         new[k].write_bytes(body)
-    return new, {"period": post[1], "url": post[0], "visa_url": month[0]}
+    return new, {"period": post[1], "url": post[0], "visa_period": month[1], "visa_url": month[0]}
+
+
+def parse_notices(text):
+    """သံရုံး visa ဘုတ်ရဲ့ ကြေညာချက်စာရင်း (နံပါတ်၊ ခေါင်းစဉ်၊ ရက်စွဲ)၊ အသစ်ဆုံးအရင်"""
+    found = {}
+    for seq, title, date in re.findall(r"f_view\('(\d+)'\)[^>]*>([^<]+)<.*?(\d{4}-\d{2}-\d{2})", text, re.S):
+        title = re.sub(r"[\s\u200b]+", " ", html.unescape(title)).strip()
+        found[int(seq)] = {"t": title, "d": date, "u": f"{NOTICE}view.do?seq={seq}"}
+    return [found[k] for k in sorted(found, key=lambda k: (found[k]["d"], k), reverse=True)][:8]
+
+
+def update_notices():
+    import requests
+    r = requests.get(NOTICE + "list.do", headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
+    r.raise_for_status()
+    items = parse_notices(r.text)
+    if len(items) < 3:
+        raise ValueError("ကြေညာချက်စာရင်း မတွေ့ပါ")
+    NOTICES.write_text(json.dumps({"checked": today(), "items": items}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[OK] သံရုံးကြေညာချက် {len(items)} ခု, အသစ်ဆုံး {items[0]['d']}")
+
+
+def today():
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
 
 
 def read(path, key):
     """key (시도 / 대륙) နဲ့စတဲ့ row ကို header အဖြစ်ယူပြီး ဂဏန်းပြောင်း"""
     df = pd.read_excel(path, header=None)
-    h = next((i for i in df.index if str(df.iat[i, 0]).strip() == key), None)
+    h = next((i for i in df.index if str(df.iat[i, 0]).strip().startswith(key)), None)
     if h is None:
         sys.exit(f"{path.name}: '{key}' header ကို ရှာမတွေ့ပါ။ file layout ပြောင်းသွားပုံရပါတယ်။")
     df.columns = [str(c).strip() for c in df.loc[h]]
@@ -128,7 +154,7 @@ def build(files, meta):
         sys.exit("5.1 နဲ့ 5.2 ရဲ့ မြို့နယ်စုစုပေါင်း မကိုက်ပါ။")
 
     nat = read(files["national"], "대륙")
-    mine = nat[(nat["국적"] == "미얀마") & (nat["성별"] == "총계")]
+    mine = nat[(nat.iloc[:, 1] == "미얀마") & (nat.iloc[:, 2] == "총계")]
     if len(mine) != 1 or mine.iloc[0, 4:].sum() != mine.iloc[0]["총합계"]:
         sys.exit("လစဉ်စာရင်းထဲက မြန်မာ row မမှန်ပါ။")
     mine = mine.iloc[0]
@@ -148,6 +174,7 @@ def build(files, meta):
            "visas": visas, "vsums": [int(vgrand[c]) for c in visas],
            "myvisa": {"total": int(mine["총합계"]),
                       "n": sorted(([c, int(mine[c])] for c in nat.columns[4:] if mine[c]), key=lambda x: -x[1])},
+           "notices": json.loads(NOTICES.read_text(encoding="utf-8")),
            "offices": offices["offices"], "checked": offices["checked"], "regions": regions}
     (ROOT / "web" / "data.js").write_text(
         "window.DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
@@ -158,10 +185,22 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--update", action="store_true")
     if ap.parse_args().update:
-        new, meta = update()
-        build(new, meta)              # စစ်ဆေးမှုအောင်မှ file ဟောင်းကို အစားထိုးတယ်
-        for k, p in new.items():
-            p.replace(FILES[k])
-        META.write_text(json.dumps(meta), encoding="utf-8")
+        failed = []
+        try:
+            update_notices()
+        except Exception as e:            # သံရုံးစာမျက်နှာ မရလည်း data ကို ဆက်လုပ်
+            failed.append(f"သံရုံးကြေညာချက်: {e}")
+        try:
+            new, meta = update()
+            meta["checked_on"] = today()  # web မှာ "နောက်ဆုံးစစ်ခဲ့တဲ့ရက်" အဖြစ်ပြ
+            build(new, meta)              # စစ်ဆေးမှုအောင်မှ file ဟောင်းကို အစားထိုးတယ်
+            for k, p in new.items():
+                p.replace(FILES[k])
+            META.write_text(json.dumps(meta), encoding="utf-8")
+        except (Exception, SystemExit) as e:
+            failed.append(f"လူဦးရေ data: {e}")
+            build(FILES, json.loads(META.read_text(encoding="utf-8")))   # data ဟောင်းနဲ့ ဆက်သုံး
+        if failed:
+            sys.exit("[FAIL] " + " | ".join(failed))
     else:
         build(FILES, json.loads(META.read_text(encoding="utf-8")))
