@@ -58,6 +58,8 @@ nav a{display:grid;place-items:center;text-align:center;min-height:46px;color:in
 .pair{margin:0 0 10px}.pair button{min-height:44px;font-size:15px}
 .school #g path{fill:#f3dfcc}#pins g{cursor:pointer}#pins circle{stroke:#fff;stroke-width:1.5}#pins circle:first-child{stroke:none}#pins .cross{stroke:#fff;stroke-width:2;fill:none}#pins .on circle:nth-child(2){stroke:#ffd84a;stroke-width:4}
 .pick p b,.pick td b{display:inline}.pick{border:2px solid #0b5fa5}.sn{font-size:18px}.rt{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}.rt th,.rt td{text-align:center;padding:8px 4px;border-bottom:1px solid var(--line)}.rt th:first-child,.rt td:first-child{text-align:left}.yes{color:var(--good)}.nope{color:var(--bad)}
+.rail{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}.rail ul{list-style:none;margin:6px 0 12px;padding:0}.rail li{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.55}.rail li p{margin:4px 0}.rail li b{display:inline}.rail details{border-top:1px solid var(--line);padding:10px 0}.rail summary{cursor:pointer;min-height:32px;line-height:1.55}.rail em{font-style:normal;font-size:12px;font-weight:700;background:#0b5fa5;color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px}
+#stops{pointer-events:none}#stops path{stroke:#1c1c1c;stroke-width:2;stroke-dasharray:5 4;fill:none}#stops rect{fill:#0a7a4b;stroke:#fff;stroke-width:1.5}#stops text{font-size:13px;font-weight:700;text-anchor:middle;fill:#0a4d31;stroke:#fff;stroke-width:3.5;paint-order:stroke}
 .srow{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:48px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:8px 0;cursor:pointer;font-size:15px;line-height:1.45}.srow i{width:12px;height:12px;border-radius:50%}
 .fld{display:block;margin:12px 0;font-size:15px}.fld select,.fld input,textarea{margin-top:4px}textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:10px 12px;font:16px/1.6 "Noto Sans KR",sans-serif;resize:vertical}
 .tick{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}.tick input{width:22px;height:22px;min-height:0;margin:2px 0 0;padding:0;accent-color:#ad3220}.tick small{color:var(--dim);font-size:14px}
@@ -325,6 +327,7 @@ const ro=new ResizeObserver(()=>last&&fit(last));last=V.all;ro.observe(svg);
 </script>
 <script src="help.js"></script>
 <script src="schools.js"></script>
+<script src="stations.js"></script>
 <script src="schoolmap.js"></script>
 </body>
 </html>

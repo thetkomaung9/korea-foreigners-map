@@ -13,6 +13,7 @@
 ### ကိုယ်တိုင် စစ်ပြင်ရမယ့်အရာများ (auto-update မပါ)
 - `geo/make_offices.py`: လဝကရုံး လိပ်စာ၊ ဖုန်း၊ တာဝန်ခံဒေသ (immigration.go.kr/immigration/2057~2061)။ ပြင်ပြီး `python geo/make_offices.py && python build.py`
 - `geo/make_schools.py`: ECU (VCL) / e-visa ကျောင်းစာရင်း။ နှစ်တိုင်း ဖေဖော်ဝါရီမှာ 교육부 စာရင်းအသစ်ထွက်ရင် ပြင်ပြီး `pip install pyproj && python geo/make_schools.py`
+- `geo/make_stations.py`: ကျောင်း → အနီးဆုံးဘူတာ/KTX (ကား km၊ မိနစ်၊ လမ်းလျှောက်) → `web/stations.js`။ `data/station_routes.json`, `data/campus_routes.json` က OSRM နဲ့ ကြိုတွက်ထားတာ (2026-12-30၊ ကားကြပ်ချိန် မပါ)
 - `web/help.js`: visa အမှတ်ဇယား (E-7-4, F-2-7)၊ ကျောင်းသားစာရွက်စာရင်း၊ ရက်စွဲ၊ TB ဆေးရုံ၊ ကိုရီးယားစာကြောင်းများ။ E-7-4 ဇယားကို နှစ်တိုင်း ဇန်နဝါရီမှာ၊ ကျောင်းသားရက်စွဲကို စာသင်နှစ်တိုင်း ပြင်ပါ
 - `web/index.html`: အလုပ်၊ အိမ်ငှား၊ ဖုန်းနံပါတ် စာမျက်နှာများ (2026-12-29 စစ်ထားသည်)
 
@@ -25,4 +26,5 @@
 ## Source
 - လူဦးရေ: 법무부 출입국·외국인정책본부, 지역별 외국인(등록+거소) 현황, 출입국외국인정책 통계월보 — 공공누리 제4유형 (출처표시, 상업적 이용금지, 변경금지)
 - တက္ကသိုလ်တည်နေရာ: 교육부 대학교 주소기반 좌표정보 (data.go.kr 15138981)
+- ဘူတာ: 국가철도공단 도시철도역사정보 (2026.6.30) + © OpenStreetMap contributors (ODbL)၊ လမ်းကြောင်း: OSRM
 - နယ်နိမိတ်: 통계청 SGIS (공공누리 제1유형), 가공 vuski/admdongkor (CC BY 4.0), https://github.com/vuski/admdongkor — ရိုးရှင်းအောင် ပြုပြင်ထား
