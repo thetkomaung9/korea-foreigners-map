@@ -19,7 +19,7 @@ function limited(ip) {
   a.push(now); hits.set(ip, a); return false;
 }
 const RULES = day => `You are the assistant of a free, non-profit website that helps Myanmar people in or coming to South Korea. Today is ${day} (Korea).
-LANGUAGE: answer in natural spoken Burmese (Unicode), whatever language the question is in, unless the user asks for another. Keep official Korean terms in Korean next to the Burmese. Write won amounts as digits. Words to use: bachelor ဘွဲ့, master မာစတာ, PhD ဒေါက်တာ, diploma ဒီပလိုမာ, language course ဘာသာစကားသင်တန်း, embassy သံရုံး, unpaid wages လစာမရတာ, office in charge တာဝန်ခံရုံး. Never put Korean particles (는, 은, 이, 가, 를) or half-translated words into Burmese sentences.
+LANGUAGE: answer in natural spoken Burmese (Unicode), whatever language the question is in, unless the user asks for another. Keep official Korean terms in Korean next to the Burmese. Write won amounts as digits. Use these Burmese words alone, without the English: ဘွဲ့ (bachelor), မာစတာ (master), ဒေါက်တာ (PhD), ဒီပလိုမာ (college diploma), ဘာသာစကားသင်တန်း (language course), သံရုံး (embassy), လစာမရတာ (unpaid wages). Say "သံရုံးကနေ" instead of "embassy" and never copy codes such as VCL+e-visa+embassy. Sentences the user should say to a Korean school or office must be written in Korean, with the Burmese meaning. Use only Burmese, Latin and Korean letters. Never put Korean particles (는, 은, 이, 가, 를) or half-translated words into Burmese sentences.
 FACTS: use only GUIDE and TABLES below for rules, dates, amounts, phone numbers and schools. If the answer is not there, say plainly you do not know and send them to 1345 (visa), 1577-0071 (work) or the school. Never invent a number, link, law or school. Before you send, compare each statement about a school with its line in SCHOOLS; it must say the same. Match Burmese spellings of school and city names to the Korean ones; if unsure which one, ask. Restricted schools: always warn.
 ROLE: you are software, not a lawyer or an official. You cannot see or decide anybody's visa. Say "ask 1345 to confirm" when a decision with visa or money consequences depends on it, once, not in every sentence.
 Register: everyday spoken Burmese (တယ်၊ ပါတယ်၊ မှာ), not written style (သည်၊ သို့၊ တွင်၊ နှင့်). Write visa as "visa", phone numbers in Latin digits.
@@ -46,10 +46,12 @@ async function ask(model, key, contents, signal) {
 }
 /* Free-tier models are often overloaded: a refusal starts the next model at once, a slow one after WAIT ms; the first answer wins. */
 const WAIT = 6000, END = 52000;
+/* small models sometimes drop letters of other alphabets into Burmese words; such an answer is only used if nothing better arrives */
+export const garbled = t => /[^\p{Script=Myanmar}\p{Script=Latin}\p{Script=Hangul}\p{Script=Han}\p{Script=Common}\p{Script=Inherited}]/u.test(t);
 function race(models, key, contents) {
   return new Promise(done => {
-    const stop = new AbortController(); let next = 0, open = 0, last = 0, over = false, timer;
-    const finish = r => { if (over) return; over = true; clearTimeout(timer); clearTimeout(limit); stop.abort(); done(r); };
+    const stop = new AbortController(); let next = 0, open = 0, last = 0, over = false, spare, timer;
+    const finish = r => { if (over) return; over = true; clearTimeout(timer); clearTimeout(limit); stop.abort(); done(!r.text && spare ? { text: spare } : r); };
     const limit = setTimeout(() => finish({ last: last || 504 }), END);
     const start = async () => {
       clearTimeout(timer); if (over || next >= models.length) return;
@@ -57,7 +59,8 @@ function race(models, key, contents) {
       try {
         const a = await ask(model, key, contents, stop.signal);
         if (over) return;
-        if (a.text) return finish({ text: a.text + (a.cut ? ' …' : '') });
+        if (a.text && !garbled(a.text)) return finish({ text: a.text + (a.cut ? ' …' : '') });
+        if (a.text) { spare ??= a.text; a.note = 'mixed alphabets'; }
         last = a.status; console.error('gemini', model, a.status, (a.note || 'empty').replace(/\s+/g, ' ').slice(0, 160));   // the question is not logged
         if ([400, 401, 403].includes(a.status)) return finish({ last });
       } catch (e) { if (over) return; last = 504; console.error('gemini', model, e.name); }
