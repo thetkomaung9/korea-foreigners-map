@@ -23,6 +23,15 @@ const ERR={slow:'မေးတာ မြန်လွန်းလို့ ခဏ�
 /* shown at once, without waiting for the AI */
 const HURT=/သေချင်|သေလိုက်|သတ်သေ|ဆက်မနေချင်|မနေချင်တော့|မရှင်ချင်|အသက်မရှင်|အဆုံးစီရင်|죽고\s*싶|자살|suicid|kill myself|want to die/i;
 const CARE='ဒီလို ခံစားနေရတာ တကယ် ခက်ခဲပါတယ်။ တစ်ယောက်တည်း မခံပါနဲ့။\n**အခု အန္တရာယ်ရှိနေရင် 119 ကို ခေါ်ပါ။** 109 က ၂၄ နာရီ နားထောင်ပေးပါတယ် (ကိုရီးယားလို)။ ယုံကြည်ရတဲ့ သူငယ်ချင်း၊ မိသားစုကို အခုပဲ ဖုန်းဆက်ပြီး အနားမှာ ရှိနေခိုင်းပါ။ [[phone]]';
+/* Which subjects people ask about: only the subject word is counted (at most two), never the question. Crisis and violence are not counted. */
+const PRIV=/ရိုက်|နှိပ်စက်|ခြိမ်းခြောက်|စော်ကား|အဓမ္မ|폭행|성폭력|abuse|violen/i;
+const SUBJ=[['agency',/ပွဲစား|အေးဂျင့်|အေဂျင်|အေးဂျင်|agen[ct]|broker|유학원/i],['bank-proof',/ဘဏ်|ငွေကြေးအထောက်|잔고|bank/i],['part-time',/အချိန်ပိုင်း|시간제|알바|part.?time/i],['points',/E-?7|F-?2|F-?5|အမှတ်(?!စာရင်း)|point/i],['extend-visa',/သက်တမ်း|တိုးချင်|တိုးဖို့|연장|extend|extension/i],['wage',/လစာ|လုပ်ခ|အနားယူကြေး|임금|월급|퇴직금|wage|salary/i],['scam',/လိမ်|ပေါက်ကြား|피싱|사기|scam|OTP/i],['card-passport',/ARC|등록증|မှတ်ပုံတင်|passport|ပတ်စပို့|နိုင်ငံကူး|여권/i],['health',/ဆေး|နေမကောင်း|ဖျား|ဒဏ်ရာ|ထိခိုက်|အာမခံ|산재|병원|보험|hospital|insurance/i],['home',/အိမ်|စပေါ်|စရန်|ငှား|보증금|월세|전세|\brent/i],['korean',/TOPIK|KIIP|ကိုရီးယားစာ|ကိုရီးယားစကား|한국어/i],['school',/တက္ကသိုလ်|ကျောင်း(?!သား)|ကောလိပ်|VC[LI]|ECU|univ|school|대학/i],['student-visa',/D-?[24](?!\d)|e-?visa|သံရုံး/i],['work',/အလုပ်|E-?9|취업|job/i],['people',/ဦးရေ|ဘယ်နှယောက်|လူဘယ်လောက်|인구|population/i]];
+const subjects=t=>{const k=SUBJ.filter(x=>x[1].test(t)).slice(0,2).map(x=>x[0]);return k.length?k:['other']};
+function count(t){
+  if(TRY.includes(t)||HURT.test(t)||PRIV.test(t)||navigator.globalPrivacyControl)return;
+  if(!window.va){window.va=(...a)=>(window.vaq=window.vaq||[]).push(a);const s=document.createElement('script');s.src='/_vercel/insights/script.js';s.defer=true;s.dataset.disableAutoTrack='1';document.head.append(s)}
+  for(const k of subjects(t))window.va('pageview',{route:'/ask/[subject]',path:'/ask/'+k});
+}
 let log=[],busy=false;
 const inline=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^\d-])(119|112|109|132|1345|1350|1394|1332|1577-0071|1577-1366|1577-1000|1588-0075|02-790-3814)(?![\d,-])/g,'$1<a href="tel:$2">$2</a>');
 function show(t){
@@ -43,7 +52,7 @@ function draw(){
 }
 async function send(t){
   t=t.trim();if(!t||busy)return;
-  log=log.filter(m=>!m.err);log.push({role:'user',text:t});if(HURT.test(t))log.push({role:'model',text:CARE,care:1});busy=true;$('ai-in').value='';draw();let out;
+  count(t);log=log.filter(m=>!m.err);log.push({role:'user',text:t});if(HURT.test(t))log.push({role:'model',text:CARE,care:1});busy=true;$('ai-in').value='';draw();let out;
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:log.filter(m=>!m.care).slice(-7).map(({role,text})=>({role,text:text.slice(0,5000)}))})});
     if(!r.ok){const j=await r.json().catch(()=>({}));out={role:'model',err:1,text:(ERR[j.error]||'အခု မဖြေနိုင်ပါ။ ခဏနေ ထပ်မေးပါ။')+' အရေးကြီးရင် 1345 ကို ဖုန်းဆက်ပါ။ [[phone]]'}}
@@ -58,7 +67,7 @@ async function send(t){
   log.push(out);busy=false;draw();if(matchMedia('(pointer:fine)').matches)$('ai-in').focus();
 }
 function chat(){
-  document.body.insertAdjacentHTML('beforeend',`<button id="ai" class="ai">AI ကို မေးရန်</button><dialog id="aid" aria-label="AI အကူ"><header><b>AI အကူ</b><button id="ai-x" aria-label="ပိတ်ရန်">×</button></header><p class="note"><b>AI က မှားနိုင်ပါတယ်။</b> Visa၊ ငွေကိစ္စဆို 1345 မှာ အတည်ပြုပါ။ နာမည်၊ passport၊ ARC နံပါတ် <b>မရေးပါနဲ့</b>။ မေးခွန်းကို Google Gemini ဆီ ပို့ပြီး Google က သူ့ဝန်ဆောင်မှု တိုးတက်ဖို့ သုံးနိုင်ပါတယ်။ အသက် ၁၈ နှစ်အထက်များအတွက်။</p><div id="ai-log" aria-live="polite"></div><form id="ai-f"><textarea id="ai-in" rows="2" maxlength="600" placeholder="မြန်မာလို မေးပါ" aria-label="မေးခွန်း"></textarea><button class="btn go" id="ai-send">ပို့ရန်</button></form></dialog>`);
+  document.body.insertAdjacentHTML('beforeend',`<button id="ai" class="ai">AI ကို မေးရန်</button><dialog id="aid" aria-label="AI အကူ"><header><b>AI အကူ</b><button id="ai-x" aria-label="ပိတ်ရန်">×</button></header><p class="note"><b>AI က မှားနိုင်ပါတယ်။</b> Visa၊ ငွေကိစ္စဆို 1345 မှာ အတည်ပြုပါ။ နာမည်၊ passport၊ ARC နံပါတ် <b>မရေးပါနဲ့</b>။ မေးခွန်းကို Google Gemini ဆီ ပို့ပြီး Google က သူ့ဝန်ဆောင်မှု တိုးတက်ဖို့ သုံးနိုင်ပါတယ်။ ဘယ်အကြောင်း အမေးများလဲ သိဖို့ <b>ခေါင်းစဉ်ကိုပဲ</b> ရေတွက်ပါတယ် (Vercel က အချိန်၊ မြို့၊ ဖုန်းအမျိုးအစားပါ မှတ်ပါတယ်)၊ မေးခွန်းစာသားကို ဒီ website က မသိမ်းပါ။ အသက် ၁၈ နှစ်အထက်များအတွက်။</p><div id="ai-log" aria-live="polite"></div><form id="ai-f"><textarea id="ai-in" rows="2" maxlength="600" placeholder="မြန်မာလို မေးပါ" aria-label="မေးခွန်း"></textarea><button class="btn go" id="ai-send">ပို့ရန်</button></form></dialog>`);
   $('ai').onclick=()=>{$('aid').showModal();draw()};$('ai-x').onclick=()=>$('aid').close();
   $('aid').onclick=e=>{if(e.target===$('aid')||e.target.closest('[data-go]'))$('aid').close()};
   $('ai-log').onclick=e=>{const b=e.target.closest('.try button');if(b)send(b.textContent)};
