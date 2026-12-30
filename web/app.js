@@ -20,6 +20,9 @@ const net=()=>{$('off').hidden=navigator.onLine;$('ai')&&($('ai').disabled=!navi
 const TAB={schools:'ကျောင်းရှာရန်',student:'စာရွက်စာရင်း',points:'Visa အမှတ်တွက်ရန်',office:'လဝကရုံး',work:'အလုပ်',home:'အိမ်ငှား',korean:'ကိုရီးယားစာ',phone:'အကူအညီ',people:'လူဦးရေမြေပုံ'};
 const TRY=['선문대학교 မှာ VCL ရလား','D-4 ကျောင်းလာဖို့ ဘာစာရွက်တွေလိုလဲ','လစာမရရင် ဘယ်လိုတိုင်ရမလဲ','E-7-4 ပြောင်းဖို့ ဘာတွေလိုလဲ'];
 const ERR={slow:'မေးတာ မြန်လွန်းလို့ ခဏနားပြီး ထပ်မေးပါ။',busy:'အခု မေးသူများနေလို့ ခဏနေမှ ထပ်မေးပါ။',off:'AI အကူကို မဖွင့်ရသေးပါ။'};
+/* shown at once, without waiting for the AI */
+const HURT=/သေချင်|သေလိုက်|သတ်သေ|ဆက်မနေချင်|မနေချင်တော့|မရှင်ချင်|အသက်မရှင်|အဆုံးစီရင်|죽고\s*싶|자살|suicid|kill myself|want to die/i;
+const CARE='ဒီလို ခံစားနေရတာ တကယ် ခက်ခဲပါတယ်။ တစ်ယောက်တည်း မခံပါနဲ့။\n**အခု အန္တရာယ်ရှိနေရင် 119 ကို ခေါ်ပါ။** 109 က ၂၄ နာရီ နားထောင်ပေးပါတယ် (ကိုရီးယားလို)။ ယုံကြည်ရတဲ့ သူငယ်ချင်း၊ မိသားစုကို အခုပဲ ဖုန်းဆက်ပြီး အနားမှာ ရှိနေခိုင်းပါ။ [[phone]]';
 let log=[],busy=false;
 const inline=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^\d-])(119|112|109|132|1345|1350|1394|1332|1577-0071|1577-1366|1577-1000|1588-0075|02-790-3814)(?![\d,-])/g,'$1<a href="tel:$2">$2</a>');
 function show(t){
@@ -28,15 +31,15 @@ function show(t){
   return h+(ul?'</ul>':'')+tabs.map(k=>`<a class="btn" data-go href="#${k}">${TAB[k]}</a>`).join('');
 }
 function draw(){
-  $('ai-log').innerHTML=`<div class="msg bot"><p>မင်္ဂလာပါ။ ကိုရီးယားက visa၊ ကျောင်း၊ အလုပ်၊ အိမ်ငှားအကြောင်း မြန်မာလို မေးနိုင်ပါတယ်။</p></div>`+(log.length?'':`<div class="try">${TRY.map(t=>`<button>${esc(t)}</button>`).join('')}</div>`)+log.map(m=>`<div class="msg ${m.role==='user'?'me':'bot'}">${m.role==='user'?`<p>${esc(m.text)}</p>`:show(m.text)}</div>`).join('')+(busy?'<div class="msg bot wait" role="status">စဉ်းစားနေပါတယ်… (စက္ကန့် ၂၀ လောက် ကြာနိုင်)</div>':'');
+  $('ai-log').innerHTML=`<div class="msg bot"><p>မင်္ဂလာပါ။ ကိုရီးယားက visa၊ ကျောင်း၊ အလုပ်၊ အိမ်ငှားအကြောင်း မြန်မာလို မေးနိုင်ပါတယ်။</p></div>`+(log.length?'':`<div class="try">${TRY.map(t=>`<button>${esc(t)}</button>`).join('')}</div>`)+log.map(m=>`<div class="msg ${m.role==='user'?'me':'bot'}">${m.role==='user'?`<p>${esc(m.text)}</p>`:show(m.text)}</div>`).join('')+(busy?'<div class="msg bot wait" role="status">စဉ်းစားနေပါတယ်… (စက္ကန့် ၂၀ လောက် ကြာနိုင်)<br>အရေးပေါ်ဆို မစောင့်ပါနဲ့: <a href="tel:119">119</a> · <a href="tel:112">112</a></div>':'');
   $('ai-log').scrollTop=1e9;$('ai-send').disabled=busy;
 }
 async function send(t){
   t=t.trim();if(!t||busy)return;
-  log=log.filter(m=>!m.err);log.push({role:'user',text:t});busy=true;$('ai-in').value='';draw();let out;
-  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:log.slice(-7).map(({role,text})=>({role,text}))})}),j=await r.json();out=j.text?{role:'model',text:j.text}:{role:'model',err:1,text:(ERR[j.error]||'အခု မဖြေနိုင်ပါ။ ခဏနေ ထပ်မေးပါ။')+' အရေးကြီးရင် 1345 ကို ဖုန်းဆက်ပါ။ [[phone]]'}}
+  log=log.filter(m=>!m.err);log.push({role:'user',text:t});if(HURT.test(t))log.push({role:'model',text:CARE,care:1});busy=true;$('ai-in').value='';draw();let out;
+  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:log.filter(m=>!m.care).slice(-7).map(({role,text})=>({role,text}))})}),j=await r.json();out=j.text?{role:'model',text:j.text}:{role:'model',err:1,text:(ERR[j.error]||'အခု မဖြေနိုင်ပါ။ ခဏနေ ထပ်မေးပါ။')+' အရေးကြီးရင် 1345 ကို ဖုန်းဆက်ပါ။ [[phone]]'}}
   catch{out={role:'model',err:1,text:'internet ချိတ်မရပါ။ အရေးကြီးရင် 1345 ကို ဖုန်းဆက်ပါ။ [[phone]]'}}
-  if(out.err)log.at(-1).err=1;
+  if(out.err){const u=log.findLast(m=>m.role==='user');if(u)u.err=!log.some(m=>m.care)}
   log.push(out);busy=false;draw();if(matchMedia('(pointer:fine)').matches)$('ai-in').focus();
 }
 function chat(){
