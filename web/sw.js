@@ -1,5 +1,5 @@
 /* Newest version first; the saved copy is used when there is no connection. */
-const C='kfm-1',SHELL=['./','data.js','help.js','schools.js','stations.js','schoolmap.js','sos.js','app.js','manifest.webmanifest','icons/192.png'];
+const C='kfm-2',SHELL=['./','data.js','help.js','schools.js','stations.js','schoolmap.js','sos.js','app.js','manifest.webmanifest','icons/192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const save=(q,r)=>{if(r.ok||r.type==='opaque'){const k=r.clone();caches.open(C).then(c=>c.put(q,k)).catch(()=>{})}return r};

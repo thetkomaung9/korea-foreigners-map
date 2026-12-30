@@ -16,7 +16,7 @@ export const GUIDE = `
 [points] E-7-4 (from E-9, E-10, H-2): needs 200 of 300 points, at least 50 income and 50 Korean; 4+ years stay in the last 10; 1+ year at the current company with its recommendation (+50); 2+ year contract. Income (2-year average, won): 25-30M 50, 30-35M 65, 35-40M 80, 40-45M 95, 45-50M 110, 50M+ 120. Korean: TOPIK2/KIIP2 50, TOPIK3/KIIP3 80, TOPIK4+/KIIP4 120. Age 19-26 40, 27-33 60, 34-40 30, 41+ 10. A temporary route without Korean (150 points from the rest) ends 2026-12-31.
 [points] F-2-7: 80 of 170 points and an eligible group (professional visas, Korean master/PhD with a professional job); E-7-4 holders are not eligible. Use the calculator page for exact scores.
 [points] Paths: worker E-9 -> E-7-4 -> F-2 -> F-5. Student D-2 -> D-10 -> E-7 -> F-2-7 -> F-5.
-[schools] ECU = 우수 인증대학 (Excellent Certified University), 43 schools, list valid 2026.3-2027.2. VCL = visa confirmation letter = 사증발급인정서 (also VCI, CCVI). For Myanmar students: ECU schools may apply for VCL for D-4 and D-2, and e-visa for D-2. Certified (인증대) universities: embassy visa; e-visa only for master/PhD; no VCL. Colleges certified: embassy only. D-4 language never has e-visa. The SCHOOL applies for VCL/e-visa, not the student, and may decline: always ask the school ("미얀마 학생에게 사증발급인정서나 전자비자를 신청해 주시나요?"). VCL must be used within 3 months. VCL does not guarantee a visa. Restricted schools: no new visas for 1 year from the 2nd semester of 2026.
+[schools] ECU = 우수 인증대학 (Excellent Certified University), 43 schools, list valid 2026.3-2027.2. VCL = visa confirmation letter = 사증발급인정서 (also VCI, CCVI). The SCHOOLS table says for every school exactly which of VCL, e-visa and embassy visa exist for each course: copy that, do not generalise. "VCL+e-visa+embassy" means all three are possible; a route not listed is not possible. ECU: no bank proof; others need it. General rule for Myanmar students: ECU schools may apply for VCL for D-4 and every D-2 course, and e-visa for EVERY D-2 course (diploma, bachelor, master, PhD). Certified (인증대) universities: embassy visa; e-visa only for master/PhD; no VCL. Colleges certified: embassy only. D-4 language never has e-visa. The SCHOOL applies for VCL/e-visa, not the student, and may decline: always ask the school ("미얀마 학생에게 사증발급인정서나 전자비자를 신청해 주시나요?"). VCL must be used within 3 months. VCL does not guarantee a visa. Restricted schools: no new visas for 1 year from the 2nd semester of 2026.
 [student] DOCUMENTS at the Korean Embassy in Yangon: visa form with photo, passport 6+ months, 표준입학허가서 copy, school 사업자등록증, education certificates (original + 2 copies + notarised English), TB certificate from a designated hospital, NRC, household list, all notarised English. Bank proof is NOT needed for ECU schools; otherwise bank papers with 6 months history. D-4 also a study plan from the school. D-2 to lower-ranked schools: TOPIK 3 (college) or 4.
 [student] DATES for March 2027: D-4 submission 2026-12-11..2027-01-27 on the assigned day; D-2 number slips 2026-12-14..2027-01-28, Mon-Thu 9-12 and 14-16. D-4 review about 30 working days; certificate checks can take 2+ months. The checklist page has the full list.
 [student] AFTER ARRIVAL: 외국인등록 within 90 days; report address change within 15 days; get permission before part-time work.
@@ -25,6 +25,24 @@ export const GUIDE = `
 [korean] Free Korean class: KIIP (사회통합프로그램), socinet.go.kr. The Korean page has phrases with sound and a message writer.
 `.trim();
 
+/* what a Myanmar student can use at one school, spelled out so the model never has to work it out */
+export function rights(s) {
+  if (s.s === 'x') return 'RESTRICTED, no new D-4/D-2 visas';
+  const a = s.s === 'a', out = [], way = (v, e) => (v || e ? [v && 'VCL', e && 'e-visa', 'embassy'].filter(Boolean).join('+') : 'embassy only');
+  out.push('D-4 ' + (s.l === 2 ? 'RESTRICTED' : s.l === 1 ? way(a, false) : 'uncertified, ask school'));
+  if (s.k !== 'g') out.push(`D-2 ${s.k === 'c' ? 'diploma' : 'bachelor'} ${way(a, a)}`);
+  if (s.k !== 'c') out.push(`D-2 master/PhD ${way(a, a || s.s === 'b')}`);
+  return (a ? 'ECU' : s.s === 'b' ? 'certified' : 'NOT certified') + '; ' + out.join('; ');
+}
+const line = (s, G) => {
+  const st = G.R[s.n]?.s?.[0], t = st && G.S[st[0]];
+  return `${s.n}/${s.e}|${s.a.split(' ').slice(0, 2).join(' ')}|${rights(s)}|${s.p}` + (t ? `|${t[0]}역 ${st[2] ? st[1] + 'km car ' + st[2] + 'min' : 'walk ' + st[3] + 'min'}` : '');
+};
+/* schools named in the question (Korean or English), repeated next to it */
+export function named(q) {
+  const S = load('schools.js'), G = load('stations.js'), n = q.toLowerCase().replace(/[\s-]/g, '');
+  return S.filter(s => { const k = s.n.replace(/\(.*\)/, '').trim(), b = k.replace(/(대학원)?대학교?$/, ''), e = s.e.toLowerCase().replace(/[\s-]|university|college|the/g, ''); return n.includes(k) || (b.length > 1 && n.includes(b + '대')) || (e.length > 4 && n.includes(e)); }).slice(0, 4).map(s => line(s, G));
+}
 let cache;
 export function tables() {
   if (cache) return cache;
@@ -32,11 +50,7 @@ export function tables() {
   const sums = {}, my = D.countries.indexOf('미얀마');
   for (const r of D.regions) { const k = r.sido + ' ' + r.name.split(' ')[0], x = sums[k] ??= [r.en.split(' ')[0], 0, 0]; x[1] += r.n[my] || 0; x[2] += r.t; }
   const pop = Object.entries(sums).map(([k, [e, m, t]]) => `${k.trim()}/${e}:${m}/${t}`).join('; ');
-  const school = S.map(s => {
-    const st = G.R[s.n]?.s?.[0], t = st && G.S[st[0]];
-    const c = s.s === 'x' ? 'RESTRICTED' : (s.s === 'a' ? 'ECU' : s.s === 'b' ? 'CERT' : 'NOT-CERT') + (s.k === 'c' ? ',college' : s.k === 'g' ? ',grad-only' : '') + (s.l === 1 ? ',D4' : s.l === 2 ? ',D4-RESTRICTED' : '');
-    return `${s.n}/${s.e}|${s.a.split(' ').slice(0, 2).join(' ')}|${c}|${s.p}` + (t ? `|${t[0]}역 ${st[2] ? st[1] + 'km car ' + st[2] + 'min' : 'walk ' + st[3] + 'min'}` : '');
-  }).join('\n');
+  const school = S.map(s => `${line(s, G)}`).join('\n');
   const reg = D.offices.map((o, i) => `${o.n}|${o.a}|${o.p}|covers ${[...new Set(D.regions.filter(r => r.o === i).map(r => r.sido + ' ' + r.name.split(' ')[0]))].join(', ')}`).join('\n');
-  return cache = `POPULATION by district, end of ${D.period} (Myanmar/all foreigners). Whole country: Myanmar ${D.sums[my]}, all ${D.total}. Myanmar nationals incl. short stays, end of ${D.visa_period}: ${D.myvisa.total}.\n${pop}\n\nSCHOOLS name|city|status|phone|nearest station\n${school}\n\nIMMIGRATION OFFICES name|address|phone|area\n${reg}`;
+  return cache = `POPULATION by district, end of ${D.period} (Myanmar/all foreigners). Whole country: Myanmar ${D.sums[my]}, all ${D.total}. Myanmar nationals incl. short stays, end of ${D.visa_period}: ${D.myvisa.total}.\n${pop}\n\nSCHOOLS name|city|visa routes for Myanmar students|phone|nearest station\n${school}\n\nIMMIGRATION OFFICES name|address|phone|area\n${reg}`;
 }

@@ -28,7 +28,7 @@ function show(t){
   return h+(ul?'</ul>':'')+tabs.map(k=>`<a class="btn" data-go href="#${k}">${TAB[k]}</a>`).join('');
 }
 function draw(){
-  $('ai-log').innerHTML=`<div class="msg bot"><p>မင်္ဂလာပါ။ ကိုရီးယားက visa၊ ကျောင်း၊ အလုပ်၊ အိမ်ငှားအကြောင်း မြန်မာလို မေးနိုင်ပါတယ်။</p></div>`+(log.length?'':`<div class="try">${TRY.map(t=>`<button>${esc(t)}</button>`).join('')}</div>`)+log.map(m=>`<div class="msg ${m.role==='user'?'me':'bot'}">${m.role==='user'?`<p>${esc(m.text)}</p>`:show(m.text)}</div>`).join('')+(busy?'<div class="msg bot wait" role="status">စဉ်းစားနေပါတယ်…</div>':'');
+  $('ai-log').innerHTML=`<div class="msg bot"><p>မင်္ဂလာပါ။ ကိုရီးယားက visa၊ ကျောင်း၊ အလုပ်၊ အိမ်ငှားအကြောင်း မြန်မာလို မေးနိုင်ပါတယ်။</p></div>`+(log.length?'':`<div class="try">${TRY.map(t=>`<button>${esc(t)}</button>`).join('')}</div>`)+log.map(m=>`<div class="msg ${m.role==='user'?'me':'bot'}">${m.role==='user'?`<p>${esc(m.text)}</p>`:show(m.text)}</div>`).join('')+(busy?'<div class="msg bot wait" role="status">စဉ်းစားနေပါတယ်… (စက္ကန့် ၂၀ လောက် ကြာနိုင်)</div>':'');
   $('ai-log').scrollTop=1e9;$('ai-send').disabled=busy;
 }
 async function send(t){

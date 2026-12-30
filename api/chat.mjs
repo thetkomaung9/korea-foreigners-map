@@ -1,7 +1,7 @@
 /* POST /api/chat {messages:[{role:'user'|'model',text}]} -> {text}. Needs GEMINI_API_KEY in the Vercel project. GET says whether it is switched on. */
-import { GUIDE, tables } from './facts.mjs';
-export const config = { maxDuration: 40 };
-const MODELS = (process.env.CHAT_MODELS || 'gemini-3.8-flash,gemini-3.5-flash-lite').split(',').map(s => s.trim()).filter(Boolean);
+import { GUIDE, named, tables } from './facts.mjs';
+export const config = { maxDuration: 60 };
+const MODELS = (process.env.CHAT_MODELS || 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',').map(s => s.trim()).filter(Boolean);
 const PER_MIN = 6, PER_DAY = 40, hits = new Map();
 
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -19,8 +19,8 @@ function limited(ip) {
   a.push(now); hits.set(ip, a); return false;
 }
 const RULES = day => `You are the assistant of a free, non-profit website that helps Myanmar people in or coming to South Korea. Today is ${day} (Korea).
-LANGUAGE: answer in natural spoken Burmese (Unicode), whatever language the question is in, unless the user asks for another. Keep official Korean terms in Korean next to the Burmese. Use the won amounts as digits.
-FACTS: use only GUIDE and TABLES below for rules, dates, amounts, phone numbers and schools. If the answer is not there, say plainly you do not know and send them to 1345 (visa), 1577-0071 (work) or the school. Never invent a number, link, law or school. Match Burmese spellings of school and city names to the Korean ones; if unsure which one, ask. Restricted schools: always warn.
+LANGUAGE: answer in natural spoken Burmese (Unicode), whatever language the question is in, unless the user asks for another. Keep official Korean terms in Korean next to the Burmese. Write won amounts as digits. Words to use: bachelor ဘွဲ့, master မာစတာ, PhD ဒေါက်တာ, diploma ဒီပလိုမာ, language course ဘာသာစကားသင်တန်း, embassy သံရုံး, unpaid wages လစာမရတာ, office in charge တာဝန်ခံရုံး. Never put Korean particles (는, 은, 이, 가, 를) or half-translated words into Burmese sentences.
+FACTS: use only GUIDE and TABLES below for rules, dates, amounts, phone numbers and schools. If the answer is not there, say plainly you do not know and send them to 1345 (visa), 1577-0071 (work) or the school. Never invent a number, link, law or school. Before you send, compare each statement about a school with its line in SCHOOLS; it must say the same. Match Burmese spellings of school and city names to the Korean ones; if unsure which one, ask. Restricted schools: always warn.
 ROLE: you are software, not a lawyer or an official. You cannot see or decide anybody's visa. Say "ask 1345 to confirm" when a decision with visa or money consequences depends on it, once, not in every sentence.
 STYLE: answer first, then at most 6 short lines. Plain text; "- " for bullets, **bold** for the key point, no headings, no tables, no URLs. End with one or two page tags that help, chosen from [[schools]] [[student]] [[points]] [[office]] [[work]] [[home]] [[korean]] [[phone]] [[people]].
 PRIVACY: never ask for name, passport, ARC, phone or address. If they type one, tell them not to.
@@ -58,15 +58,18 @@ export default {
     m = m.slice(-7); while (m.length && m[0].role !== 'user') m.shift();
     if (!m.length || m.at(-1).role !== 'user' || !m.at(-1).text.trim()) return json({ error: 'bad' }, 400);
     const contents = m.map(x => ({ role: x.role, parts: [{ text: redact(x.text).slice(0, x.role === 'user' ? 800 : 2500) }] }));
-    const signal = AbortSignal.timeout(36000); let last = 0;
-    for (const model of MODELS) {
+    const hit = named(m.filter(x => x.role === 'user').slice(-2).map(x => x.text).join(' '));
+    if (hit.length) contents.at(-1).parts.push({ text: 'Lines from the SCHOOLS table for the schools named above:\n' + hit.join('\n') });
+    const end = Date.now() + 54000; let last = 0;
+    for (const model of MODELS) {                                              // busy models answer 503 at once, so the next one gets its turn
+      const left = end - Date.now(); if (left < 5000) break;
       try {
-        const a = await ask(model, key, contents, signal); last = a.status;
+        const a = await ask(model, key, contents, AbortSignal.timeout(Math.min(22000, left))); last = a.status;
         if (a.text) return json({ text: a.text + (a.cut ? ' …' : '') });
         console.error('gemini', model, a.status, a.note || 'empty');          // status only; the question is not logged
         if (a.status === 400 || a.status === 401 || a.status === 403) break;
-      } catch (e) { console.error('gemini', model, e.name); last = 504; if (signal.aborted) break; }
+      } catch (e) { console.error('gemini', model, e.name); last = 504; }
     }
-    return json({ error: last === 429 ? 'busy' : 'fail' }, last === 429 ? 429 : 502);
+    const busy = [429, 503, 504].includes(last); return json({ error: busy ? 'busy' : 'fail' }, busy ? 503 : 502);
   }
 };

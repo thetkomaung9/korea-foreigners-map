@@ -19,7 +19,7 @@
   ],
   "functions": {
     "api/chat.mjs": {
-      "maxDuration": 40,
+      "maxDuration": 60,
       "includeFiles": "web/{data,schools,stations}.js"
     }
   }
