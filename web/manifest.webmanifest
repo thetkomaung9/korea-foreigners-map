@@ -1,0 +1,3 @@
+{"id":"/","name":"ကိုရီးယား နိုင်ငံခြားသား မြေပုံ","short_name":"ကိုရီးယားမြေပုံ","description":"ကိုရီးယားက မြန်မာများအတွက် ကျောင်း၊ visa၊ လဝက၊ အလုပ်၊ အကူအညီ","lang":"my","start_url":"/","scope":"/","display":"standalone","background_color":"#0f4652","theme_color":"#0f4652",
+"icons":[{"src":"icons/192.png","sizes":"192x192","type":"image/png"},{"src":"icons/512.png","sizes":"512x512","type":"image/png"},{"src":"icons/mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+"shortcuts":[{"name":"အကူအညီ ဖုန်းနံပါတ်များ","url":"/#phone"},{"name":"ကျောင်းရှာရန်","url":"/#schools"},{"name":"လဝကရုံး","url":"/#office"}]}

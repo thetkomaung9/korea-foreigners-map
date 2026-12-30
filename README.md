@@ -30,3 +30,9 @@
 - တက္ကသိုလ်တည်နေရာ: 교육부 대학교 주소기반 좌표정보 (data.go.kr 15138981)
 - ဘူတာ: 국가철도공단 도시철도역사정보 (2026.6.30) + © OpenStreetMap contributors (ODbL)၊ လမ်းကြောင်း: OSRM
 - နယ်နိမိတ်: 통계청 SGIS (공공누리 제1유형), 가공 vuski/admdongkor (CC BY 4.0), https://github.com/vuski/admdongkor — ရိုးရှင်းအောင် ပြုပြင်ထား
+
+## App (PWA) နဲ့ AI အကူ
+- `web/manifest.webmanifest`, `web/sw.js`, `web/icons/`: Home Screen မှာ ထည့်လို့ရ၊ internet မရှိလည်း နောက်ဆုံးမြင်ခဲ့တာ ပေါ်မယ်။ ဖိုင်အသစ်တိုးရင် `sw.js` ရဲ့ `SHELL` မှာ ထည့်ပါ။
+- `api/chat.mjs`: Google Gemini ကို ခေါ်တဲ့ server။ Vercel → Settings → Environment Variables မှာ `GEMINI_API_KEY` ထည့်မှ ခလုတ်ပေါ်မယ်။ ဖျက်လိုက်ရင် ပိတ်သွားမယ်။ **key ကို code/GitHub ထဲ မထည့်ပါနဲ့။**
+- `api/facts.mjs`: AI သုံးခွင့်ရှိတဲ့ အချက်အလက်။ website စာမျက်နှာ ပြင်ရင် ဒါကိုလည်း ပြင်ပါ။
+- `CHAT_MODELS` (မထည့်လည်းရ): model နာမည်များ၊ comma ခြား။

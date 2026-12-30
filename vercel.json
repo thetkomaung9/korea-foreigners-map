@@ -4,6 +4,23 @@
   "buildCommand": "",
   "outputDirectory": "web",
   "headers": [
-    { "source": "/(data|help|schools|schoolmap|stations|sos).js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
-  ]
+    {
+      "source": "/(data|help|schools|schoolmap|stations|sos|app|sw).js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    "icn1"
+  ],
+  "functions": {
+    "api/chat.mjs": {
+      "maxDuration": 40,
+      "includeFiles": "web/{data,schools,stations}.js"
+    }
+  }
 }

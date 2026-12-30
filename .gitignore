@@ -3,3 +3,5 @@ venv/
 .vercel/
 .DS_Store
 *.new.xlsx
+.env*
+node_modules/

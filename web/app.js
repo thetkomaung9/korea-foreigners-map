@@ -1,0 +1,52 @@
+/* Install as an app + AI chat. The chat button appears only when /api/chat is switched on. */
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),live=self===top&&isSecureContext&&/^https?:$/.test(location.protocol);
+const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem('kfm-'+k);localStorage.setItem('kfm-'+k,v)}catch{return null}};
+
+/* ---------- install ---------- */
+const UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),inApp=/FBAN|FBAV|FB_IAB|Instagram|KAKAOTALK|Line\/|TikTok|musical_ly/i.test(UA),alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(live&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let ask=null;
+const offer=(t,go)=>{if(alone||mem('noinst')||!live)return;const b=$('inst');b.hidden=false;b.innerHTML=`<button class="btn go" id="inst-go">${t}</button><button class="btn" id="inst-no" aria-label="ပိတ်ရန်">×</button><div id="inst-how" hidden></div>`;$('inst-go').onclick=go;$('inst-no').onclick=()=>{b.hidden=true;mem('noinst','1')}};
+const how=h=>()=>{$('inst-how').hidden=false;$('inst-how').innerHTML=h};
+const NAME='ဖုန်းမှာ app လို ထည့်ရန်';
+if(inApp)offer(NAME,how('<ol><li>အပေါ်ညာဘက် <b>⋯</b> ကို နှိပ်ပါ။</li><li><b>Open in browser</b> (Chrome / Safari) ကို ရွေးပါ။</li><li>အဲဒီမှာ ဒီခလုတ်ကို ထပ်နှိပ်ပါ။</li></ol>'));
+else if(ios)offer(NAME,how('<ol><li>Safari မှာ <b>Share</b> (အပေါ်မြှားပါတဲ့ လေးထောင့်) ကို နှိပ်ပါ။</li><li><b>Add to Home Screen</b> ကို ရွေးပါ။</li><li><b>Add</b> ကို နှိပ်ပါ။</li></ol>'));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!inApp)offer(NAME,async()=>{if(!ask)return;ask.prompt();const r=await ask.userChoice;ask=null;if(r.outcome==='accepted')$('inst').hidden=true})});
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+const net=()=>{$('off').hidden=navigator.onLine;$('ai')&&($('ai').disabled=!navigator.onLine)};addEventListener('online',net);addEventListener('offline',net);net();
+
+/* ---------- chat ---------- */
+const TAB={schools:'ကျောင်းရှာရန်',student:'စာရွက်စာရင်း',points:'Visa အမှတ်တွက်ရန်',office:'လဝကရုံး',work:'အလုပ်',home:'အိမ်ငှား',korean:'ကိုရီးယားစာ',phone:'အကူအညီ',people:'လူဦးရေမြေပုံ'};
+const TRY=['선문대학교 မှာ VCL ရလား','D-4 ကျောင်းလာဖို့ ဘာစာရွက်တွေလိုလဲ','လစာမရရင် ဘယ်လိုတိုင်ရမလဲ','E-7-4 ပြောင်းဖို့ ဘာတွေလိုလဲ'];
+const ERR={slow:'မေးတာ မြန်လွန်းလို့ ခဏနားပြီး ထပ်မေးပါ။',busy:'အခု မေးသူများနေလို့ ခဏနေမှ ထပ်မေးပါ။',off:'AI အကူကို မဖွင့်ရသေးပါ။'};
+let log=[],busy=false;
+const inline=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^\d-])(119|112|109|132|1345|1350|1394|1332|1577-0071|1577-1366|1577-1000|1588-0075|02-790-3814)(?![\d,-])/g,'$1<a href="tel:$2">$2</a>');
+function show(t){
+  const tabs=[...new Set([...t.matchAll(/\[\[(\w+)\]\]/g)].map(m=>m[1]).filter(k=>k in TAB))],L=esc(t.replace(/\s*\[\[\w*\]\]/g,'')).split(/\n+/);let h='',ul=false;
+  for(const l of L){const m=/^\s*(?:[-•*]|\d+[.)])\s+(.*)/.exec(l);if(!!m!==ul){h+=m?'<ul>':'</ul>';ul=!!m}if(m)h+=`<li>${inline(m[1])}</li>`;else if(l.trim())h+=`<p>${inline(l)}</p>`}
+  return h+(ul?'</ul>':'')+tabs.map(k=>`<a class="btn" data-go href="#${k}">${TAB[k]}</a>`).join('');
+}
+function draw(){
+  $('ai-log').innerHTML=`<div class="msg bot"><p>မင်္ဂလာပါ။ ကိုရီးယားက visa၊ ကျောင်း၊ အလုပ်၊ အိမ်ငှားအကြောင်း မြန်မာလို မေးနိုင်ပါတယ်။</p></div>`+(log.length?'':`<div class="try">${TRY.map(t=>`<button>${esc(t)}</button>`).join('')}</div>`)+log.map(m=>`<div class="msg ${m.role==='user'?'me':'bot'}">${m.role==='user'?`<p>${esc(m.text)}</p>`:show(m.text)}</div>`).join('')+(busy?'<div class="msg bot wait" role="status">စဉ်းစားနေပါတယ်…</div>':'');
+  $('ai-log').scrollTop=1e9;$('ai-send').disabled=busy;
+}
+async function send(t){
+  t=t.trim();if(!t||busy)return;
+  log=log.filter(m=>!m.err);log.push({role:'user',text:t});busy=true;$('ai-in').value='';draw();let out;
+  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:log.slice(-7).map(({role,text})=>({role,text}))})}),j=await r.json();out=j.text?{role:'model',text:j.text}:{role:'model',err:1,text:(ERR[j.error]||'အခု မဖြေနိုင်ပါ။ ခဏနေ ထပ်မေးပါ။')+' အရေးကြီးရင် 1345 ကို ဖုန်းဆက်ပါ။ [[phone]]'}}
+  catch{out={role:'model',err:1,text:'internet ချိတ်မရပါ။ အရေးကြီးရင် 1345 ကို ဖုန်းဆက်ပါ။ [[phone]]'}}
+  if(out.err)log.at(-1).err=1;
+  log.push(out);busy=false;draw();if(matchMedia('(pointer:fine)').matches)$('ai-in').focus();
+}
+function chat(){
+  document.body.insertAdjacentHTML('beforeend',`<button id="ai" class="ai">AI ကို မေးရန်</button><dialog id="aid" aria-label="AI အကူ"><header><b>AI အကူ</b><button id="ai-x" aria-label="ပိတ်ရန်">×</button></header><p class="note"><b>AI က မှားနိုင်ပါတယ်။</b> Visa၊ ငွေကိစ္စဆို 1345 မှာ အတည်ပြုပါ။ နာမည်၊ passport၊ ARC နံပါတ် <b>မရေးပါနဲ့</b>။ မေးခွန်းကို Google Gemini ဆီ ပို့ပြီး Google က သူ့ဝန်ဆောင်မှု တိုးတက်ဖို့ သုံးနိုင်ပါတယ်။ အသက် ၁၈ နှစ်အထက်များအတွက်။</p><div id="ai-log" aria-live="polite"></div><form id="ai-f"><textarea id="ai-in" rows="2" maxlength="600" placeholder="မြန်မာလို မေးပါ" aria-label="မေးခွန်း"></textarea><button class="btn go" id="ai-send">ပို့ရန်</button></form></dialog>`);
+  $('ai').onclick=()=>{$('aid').showModal();draw()};$('ai-x').onclick=()=>$('aid').close();
+  $('aid').onclick=e=>{if(e.target===$('aid')||e.target.closest('[data-go]'))$('aid').close()};
+  $('ai-log').onclick=e=>{const b=e.target.closest('.try button');if(b)send(b.textContent)};
+  $('ai-f').onsubmit=e=>{e.preventDefault();send($('ai-in').value)};
+  $('ai-in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();send($('ai-in').value)}};
+  net();
+}
+if(self===top&&/^https?:$/.test(location.protocol))fetch('/api/chat').then(r=>r.ok?r.json():{}).then(j=>j.on&&chat()).catch(()=>{});
+}
