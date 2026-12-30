@@ -25,6 +25,7 @@ export const GUIDE = `
  Papers: passport, ARC, 통합신청서, 시간제취업 확인서, 재학증명서 and 성적증명서 (D-4: attendance), TOPIK/KIIP certificate, 표준근로계약서, employer's 사업자등록증 copy.
  Without permission: up to 3 years prison or 30M won fine by law, in practice penalty, refused extension or departure order. Minimum wage 10,320 won/h in 2026, 10,700 won/h in 2027.
  Reform announced 2026-10-07: a Korean level of about KIIP 3 will become a condition for the permit; start date not known here, so say: check with the school or 1345 before applying.
+[office] FEES (won): change of status, for example E-9 to E-7-4 or D-4 to D-2: 100,000 plus 35,000 for the new card; extension of stay 60,000; new or replacement ARC 35,000; address report free. Amounts at the counter, may change: 1345.
 [points] E-7-4 (from E-9, E-10, H-2): needs 200 of 300 points, at least 50 income and 50 Korean; 4+ years stay in the last 10; 1+ year at the current company with its recommendation (+50); 2+ year contract with yearly pay 26M won+ (farming, livestock, fishing 25M). 3 years stay is enough outside the capital area with a province/metropolitan recommendation. Income (2-year average, won): 25-30M 50, 30-35M 65, 35-40M 80, 40-45M 95, 45-50M 110, 50M+ 120. Korean: TOPIK2/KIIP2 50, TOPIK3/KIIP3 80, TOPIK4+/KIIP4 120. Age 19-26 40, 27-33 60, 34-40 30, 41+ 10. Bonus: ministry or province recommendation 30, 3+ years at the same company 20, 3+ years working in a depopulation area or eup/myeon 20, Korean skill licence (기능사+) or Korean degree 20, Korean driving licence 10. Minus: fines under 1M won 5/10/20, tax arrears restriction, immigration violations 5/10/15. Excluded: a fine of 1M won+, unpaid tax, 4+ immigration violations, 3+ months overstay. Papers: ARC, passport, 소득금액증명 (2 years, hometax.go.kr), TOPIK/KIIP certificate, contract, company recommendation, 사업자등록증, bonus proofs. A temporary route without Korean (150 points from the rest) ends 2026-12-31.
 [points] F-2-7: 80 of 170 points and an eligible group (professional visas, Korean master/PhD with a professional job); E-7-4 holders are not eligible. Use the calculator page for exact scores.
 [points] Paths: worker E-9 -> E-7-4 -> F-2 -> F-5. Student D-2 -> D-10 -> E-7 -> F-2-7 -> F-5.
@@ -76,7 +77,17 @@ export function named(q) {
   return S.filter(s => { const k = s.n.replace(/\(.*\)/, '').trim(), b = k.replace(/(대학원)?대학교?$/, ''), e = s.e.toLowerCase().replace(/[\s-]|university|college|the/g, ''); return n.includes(k) || (b.length > 1 && n.includes(b + '대')) || (e.length > 4 && n.includes(e)); }).slice(0, 4).map(s => line(s, G));
 }
 let cache;
-export function tables() {
+const ASK = {
+  school: /တက္ကသိုလ်|ကျောင်း(?!သား|တက်)|ကောလိပ်|univ|college|school|대학|VC[LI]|ECU|e-?visa|လျှောက်|ဝင်ခွင့်/i,
+  people: /ဦးရေ|ဘယ်နှ|ဘယ်လောက်|အများဆုံး|များများ|နေကြ|ယောက်|population|how many|인구/i
+};
+/* only the tables the question needs: the small models read a short list better, and the free quota lasts longer */
+export function tables(q = '', schools = false) {
+  const [p, s, o] = all(), out = [ASK.people.test(q) ? p : p.split('\n')[0]];
+  if (schools || ASK.school.test(q)) out.push(s); else out.push('SCHOOLS: list not attached, because the question is not about choosing a school. If a school matters, ask for its name.');
+  return [...out, o].join('\n\n');
+}
+function all() {
   if (cache) return cache;
   const D = load('data.js'), S = load('schools.js'), G = load('stations.js');
   const sums = {}, my = D.countries.indexOf('미얀마');
@@ -84,5 +95,5 @@ export function tables() {
   const pop = Object.entries(sums).map(([k, [e, m, t]]) => `${k.trim()}/${e}:${m}/${t}`).join('; ');
   const school = S.map(s => `${line(s, G)}`).join('\n');
   const reg = D.offices.map((o, i) => `${o.n}|${o.a}|${o.p}|covers ${[...new Set(D.regions.filter(r => r.o === i).map(r => r.sido + ' ' + r.name.split(' ')[0]))].join(', ')}`).join('\n');
-  return cache = `POPULATION by district, end of ${D.period} (Myanmar/all foreigners). Whole country: Myanmar ${D.sums[my]}, all ${D.total}. Myanmar nationals incl. short stays, end of ${D.visa_period}: ${D.myvisa.total}.\n${pop}\n\nSCHOOLS name|city|visa routes for Myanmar students|phone|nearest station\n${school}\n\nIMMIGRATION OFFICES name|address|phone|area\n${reg}`;
+  return cache = [`POPULATION by district, end of ${D.period} (Myanmar/all foreigners). Whole country: Myanmar ${D.sums[my]}, all ${D.total}. Myanmar nationals incl. short stays, end of ${D.visa_period}: ${D.myvisa.total}.\n${pop}`, `SCHOOLS name|city|visa routes for Myanmar students|phone|nearest station\n${school}`, `IMMIGRATION OFFICES name|address|phone|area\n${reg}`];
 }

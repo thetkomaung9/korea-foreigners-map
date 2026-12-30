@@ -18,9 +18,9 @@ function limited(ip) {
   if (a.length >= PER_DAY || a.filter(t => now - t < 6e4).length >= PER_MIN) return true;
   a.push(now); hits.set(ip, a); return false;
 }
-const RULES = day => `You are the assistant of a free, non-profit website that helps Myanmar people in or coming to South Korea. Today is ${day} (Korea).
-LANGUAGE: answer in natural spoken Burmese (Unicode), whatever language the question is in, unless the user asks for another. Keep official Korean terms in Korean next to the Burmese. Write won amounts as digits. Use these Burmese words alone, without the English: ဘွဲ့ (bachelor), မာစတာ (master), ဒေါက်တာ (PhD), ဒီပလိုမာ (college diploma), ဘာသာစကားသင်တန်း (language course), သံရုံး (embassy), လစာမရတာ (unpaid wages). Say "သံရုံးကနေ" instead of "embassy" and never copy codes such as VCL+e-visa+embassy. Sentences the user should say to a Korean school or office must be written in Korean, with the Burmese meaning. Use only Burmese, Latin and Korean letters. Never put Korean particles (는, 은, 이, 가, 를) or half-translated words into Burmese sentences.
-FACTS: use only GUIDE and TABLES below for rules, dates, amounts, phone numbers and schools. If the answer is not there, say plainly you do not know and send them to 1345 (visa), 1577-0071 (work) or the school. Never invent a number, link, law or school. Before you send, compare each statement about a school with its line in SCHOOLS; it must say the same. Match Burmese spellings of school and city names to the Korean ones; if unsure which one, ask. Restricted schools: always warn.
+const RULES = (day, tab) => `You are the assistant of a free, non-profit website that helps Myanmar people in or coming to South Korea. Today is ${day} (Korea).
+LANGUAGE: answer in natural spoken Burmese (Unicode), whatever language the question is in, unless the user asks for another. Keep official Korean terms in Korean next to the Burmese. Write every amount, date and phone number in 0-9 digits, like 100,000 won, never in Burmese digits and never mixed. Never spell Burmese in Latin letters. Use each Korean paper name with a Burmese word for it, not an English one. Check the spelling of each Burmese word before you send it. Use these Burmese words alone, without the English: ဘွဲ့ (bachelor), မာစတာ (master), ဒေါက်တာ (PhD), ဒီပလိုမာ (college diploma), ဘာသာစကားသင်တန်း (language course), သံရုံး (embassy), လစာမရတာ (unpaid wages). Say "သံရုံးကနေ" instead of "embassy" and never copy codes such as VCL+e-visa+embassy. Sentences the user should say to a Korean school or office must be written in Korean, with the Burmese meaning. Use only Burmese, Latin and Korean letters. Never put Korean particles (는, 은, 이, 가, 를) or half-translated words into Burmese sentences.
+FACTS: use only GUIDE and TABLES below for rules, dates, amounts, phone numbers and schools. If the answer is not there, say plainly you do not know and send them to 1345 (visa), 1577-0071 (work) or the school. Never invent a number, link, law or school. A fee belongs only to the procedure it is listed for. Before you send, compare each statement about a school with its line in SCHOOLS; it must say the same. Match Burmese spellings of school and city names to the Korean ones; if unsure which one, ask. Restricted schools: always warn.
 ROLE: you are software, not a lawyer or an official. You cannot see or decide anybody's visa. Say "ask 1345 to confirm" when a decision with visa or money consequences depends on it, once, not in every sentence.
 Register: everyday spoken Burmese (တယ်၊ ပါတယ်၊ မှာ), not written style (သည်၊ သို့၊ တွင်၊ နှင့်). Write visa as "visa", phone numbers in Latin digits.
 STYLE: detailed and practical, like an experienced friend sitting next to them. Unless the question is a greeting, a yes/no detail or an emergency, cover everything in GUIDE, TABLES and PAGE TEXT that bears on it, in this order, leaving out parts that do not apply:
@@ -35,47 +35,51 @@ GUIDE
 ${GUIDE}
 
 TABLES
-${tables()}`;
+${tab}`;
 
 /* small models sometimes drop letters of other alphabets into Burmese words */
 export const clean = t => t.replace(/[^\p{Script=Myanmar}\p{Script=Latin}\p{Script=Hangul}\p{Script=Han}\p{Script=Common}\p{Script=Inherited}]/gu, '');
 
 /* yields pieces of text; throws {status} when the model refuses */
-async function* talk(model, key, contents, signal) {
+async function* talk(model, key, contents, tab, signal) {
   const day = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: RULES(day) }] }, contents, generationConfig: { maxOutputTokens: 9000, thinkingConfig: { thinkingLevel: 'low' } } })
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: RULES(day, tab) }] }, contents, generationConfig: { maxOutputTokens: 9000, thinkingConfig: { thinkingLevel: /lite/.test(model) ? 'medium' : 'low' } } })
   });
-  if (!r.ok) throw { status: r.status, name: (await r.text()).replace(/\s+/g, ' ').slice(0, 160) };
-  const dec = new TextDecoder(); let buf = '';
+  if (!r.ok) throw { status: r.status, name: ((b => [/"quotaId": ?"([^"]+)/.exec(b)?.[1], /"quotaValue": ?"?(\d+)/.exec(b)?.[1]].filter(Boolean).join(' ') || b.slice(0, 160))((await r.text()).replace(/\s+/g, ' '))) };
+  const dec = new TextDecoder(); let buf = '', held = '', open = false, end = '';
   for await (const chunk of r.body) {
     buf += dec.decode(chunk, { stream: true }); let i;
     while ((i = buf.indexOf('\n')) >= 0) {
       const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
       if (!l.startsWith('data:')) continue;
       const c = JSON.parse(l.slice(5)).candidates?.[0], t = (c?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
-      if (t) yield clean(t);
-      if (c?.finishReason === 'MAX_TOKENS') yield ' …';
+      if (c?.finishReason) end = c.finishReason;
+      if (!t) continue;
+      if (open) yield clean(t); else if ((held += t).length >= 120) { open = true; yield clean(held); }     // hold the start, so that an answer that dies at once can go to another model
     }
   }
+  const whole = end === 'STOP' && (open || !/\p{L}\p{M}*\s*$/u.test(held));
+  if (!open && whole && held.trim()) yield clean(held);
+  else if (!whole) { console.error('gemini', model, 'cut', end || 'no end', held.length); if (open) yield '\n[[CUT]]'; else throw { status: 502, spare: clean(held).trim() }; }
 }
 /* Free-tier models are often overloaded: a refusal starts the next model at once, a slow one after WAIT ms; the first to say something wins. */
 const WAIT = 8000, END = 50000;
-function race(models, key, contents) {
+function race(models, key, contents, tab) {
   return new Promise(done => {
-    let next = 0, open = 0, last = 0, over = false, timer; const stops = [];
-    const finish = r => { if (over) return; over = true; clearTimeout(timer); clearTimeout(limit); stops.forEach(s => s !== r.stop && s.abort()); done(r); };
+    let next = 0, open = 0, last = 0, spare = '', over = false, timer; const stops = [];
+    const none = async function* () {}, finish = r => { if (over) return; over = true; if (!r.first && spare) r = { first: spare, it: none(), stop: new AbortController() }; clearTimeout(timer); clearTimeout(limit); stops.forEach(s => s !== r.stop && s.abort()); done(r); };
     const limit = setTimeout(() => finish({ last: last || 504 }), END);
     const start = async () => {
       clearTimeout(timer); if (over || next >= models.length) return;
       const model = models[next++], stop = new AbortController(); stops.push(stop); open++; timer = setTimeout(start, WAIT);
       try {
-        const it = talk(model, key, contents, stop.signal), a = await it.next();
+        const it = talk(model, key, contents, tab, stop.signal), a = await it.next();
         if (over) return;
         if (!a.done) return finish({ first: a.value, it, stop });
         last = 502; console.error('gemini', model, 'empty');
-      } catch (e) { if (over) return; last = e.status || 504; console.error('gemini', model, last, e.name || ''); if ([400, 401, 403].includes(last)) return finish({ last }); }   // the question is not logged
+      } catch (e) { if (over) return; last = e.status || 504; if (e.spare && e.spare.length > spare.length) spare = e.spare; console.error('gemini', model, last, e.name || ''); if ([400, 401, 403].includes(last)) return finish({ last }); }   // the question is not logged
       open--; if (next < models.length) start(); else if (!open) finish({ last });
     };
     start();
@@ -96,11 +100,12 @@ export default {
     m = m.slice(-7); while (m.length && m[0].role !== 'user') m.shift();
     if (!m.length || m.at(-1).role !== 'user' || !m.at(-1).text.trim()) return json({ error: 'bad' }, 400);
     const contents = m.map(x => ({ role: x.role, parts: [{ text: redact(x.text).slice(0, x.role === 'user' ? 800 : 5000) }] }));
+    const said = m.filter(x => x.role === 'user').map(x => x.text).join(' ');
     const hit = named(m.filter(x => x.role === 'user').slice(-2).map(x => x.text).join(' '));
     const page = related(m.filter(x => x.role === 'user').slice(-2).map(x => x.text).join(' '));
     if (page.length) contents.at(-1).parts.push({ text: 'PAGE TEXT from the website on this subject:\n' + page.join('\n---\n') });
     if (hit.length) contents.at(-1).parts.push({ text: 'Lines from the SCHOOLS table for the schools named above:\n' + hit.join('\n') });
-    const { first, it, stop, last } = await race(MODELS, key, contents);
+    const { first, it, stop, last } = await race(MODELS, key, contents, tables(said, hit.length > 0));
     if (first) {
       const enc = new TextEncoder();
       return new Response(new ReadableStream({

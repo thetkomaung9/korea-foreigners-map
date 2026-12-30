@@ -26,6 +26,7 @@ const CARE='ဒီလို ခံစားနေရတာ တကယ် ခက�
 let log=[],busy=false;
 const inline=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^\d-])(119|112|109|132|1345|1350|1394|1332|1577-0071|1577-1366|1577-1000|1588-0075|02-790-3814)(?![\d,-])/g,'$1<a href="tel:$2">$2</a>');
 function show(t){
+  t=t.replace(/[0-9၀-၉]+(,[0-9၀-၉]+)+/g,x=>x.replace(/[၀-၉]/g,d=>'၀၁၂၃၄၅၆၇၈၉'.indexOf(d)));
   const cut=t.includes('[[CUT]]'),tabs=[...new Set([...t.matchAll(/\[\[(\w+)\]\]/g)].map(m=>m[1]).filter(k=>k in TAB))],L=esc(t.replace(/\s*\[\[?\w*\]?\]?/g,m=>/\[\[/.test(m)?'':m)).replace(/^#+\s*(.+)$/gm,'**$1**').split(/\n+/);let h='',tag='';
   const box=k=>{if(k!==tag){h+=(tag?`</${tag}>`:'')+(k?`<${k}>`:'');tag=k}};
   for(const l of L){
