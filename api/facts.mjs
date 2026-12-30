@@ -14,10 +14,13 @@ export const GUIDE = `
 [phone] CANNOT PAY HOSPITAL: for emergencies ask the hospital desk for 응급의료비 대지급제도 (state pays first, you repay, only real emergencies). Uninsured workers: ask about 외국인근로자 의료지원. National health insurance: D-2 from the alien registration day, D-4 language from 6 months after entry; students about 79,320 won/month in 2026.
 [work] E-9: change workplace only through 고용센터; apply within 1 month after the contract ends and get the new permit within 3 months of applying; number of changes limited, ask 1577-0071. D-2/D-4 part-time work: see STUDENT WORK. G-1, F-1, F-3, D-10 usually need separate permission; F-2, F-5, F-6 broader. E-9 jobs only via the government EPS (eps.go.kr).
 [work] STUDENT WORK (시간제취업 허가), permission BEFORE starting. Hours per week while term is on, by Korean level:
- D-4 language (only 6+ months after entry, attendance 90%+): below TOPIK 2 10h; TOPIK 2+ 20h; certified school/top student 25h.
- D-2 diploma and bachelor year 1-2: below TOPIK 3 10h; TOPIK 3+ (or KIIP 3, 사전평가 61+, Sejong intermediate 1) 25h on weekdays; certified school, top grades or top Korean 30h.
- D-2 bachelor year 3-4: below TOPIK 4 10h; TOPIK 4+ (KIIP 4, 사전평가 81+) 25h; certified 30h.
- D-2 master/PhD: below TOPIK 4 15h; TOPIK 4+ 30h; certified 35h.
+ CASE diploma, or bachelor year 1 or 2, with TOPIK 3 or higher (or KIIP 3, 사전평가 61+, Sejong intermediate 1): 25 hours a week on weekdays (30 at a certified school 인증대, or with top grades or top Korean).
+ CASE diploma, or bachelor year 1 or 2, below TOPIK 3: 10 hours.
+ CASE bachelor year 3 or 4 with TOPIK 4 or higher (or KIIP 4, 사전평가 81+): 25 hours (30 certified).
+ CASE bachelor year 3 or 4 below TOPIK 4: 10 hours.
+ CASE master or PhD with TOPIK 4 or higher: 30 hours (35 certified). Below TOPIK 4: 15 hours.
+ CASE D-4 language course, only 6+ months after entry and attendance 90%+: TOPIK 2 or higher 20 hours (25 certified); below TOPIK 2 10 hours.
+ Find the one CASE that fits the person and copy its hours exactly.
  With the Korean level met, D-2 weekends, holidays and vacation are unlimited. Without it the small limit counts all days.
  Conditions: last semester GPA C (2.0)+, at most 2 workplaces at a time, permit up to 1 year, new permit when the employer changes. Works near home/school (about 1h30 in the capital area, 1h elsewhere).
  Not allowed: construction; manufacturing unless TOPIK 4+; remote work; delivery/rider, substitute driving, insurance or door-to-door sales; dispatch/broker work; entertainment and anything against public morals.
@@ -69,7 +72,7 @@ function texts() {
 const TOPIC = {
   wage: /လစာ|လုပ်ခ|အနားယူကြေး|임금|월급|퇴직금|wage|salary/i, hurt: /ထိခိုက်|ဒဏ်ရာ|ပြတ်|မတော်တဆ|산재|injur|accident/i, money: /လိမ်|ငွေလွှဲ|scam|사기|피싱/i, leak: /ပေါက်ကြား|လဝက.{0,20}ဖုန်း|ဖုန်း.{0,20}(ငွေ|ဘဏ်)|OTP|해킹/i,
   visa: /သက်တမ်း|ကုန်|တိုး|overstay|연장|만료/i, card: /ARC|등록증|မှတ်ပုံတင်ကတ်|ကတ်.{0,8}ပျောက်/i, pass: /passport|ပတ်စပို့|ပတ်စ်ပို့|နိုင်ငံကူး|여권/i, sick: /ဆေးရုံ|နေမကောင်း|ဖျား|အာမခံ|병원|보험|insurance|hospital/i,
-  agent: /ပွဲစား|အေးဂျင့်|agent|အတု/i, hit: /ရိုက်|နှိပ်စက်|ခြိမ်းခြောက်|စော်ကား|폭행|성폭력/i, home: /အိမ်|စပေါ်|စရန်|ငှား|보증금|월세|전세|rent/i, work: /အလုပ်|E-9|အလုပ်ရှင်|알바|취업|job/i
+  agent: /ပွဲစား|အေးဂျင့်|အေဂျင်|အေးဂျင်|agen[ct]|အတု|유학원/i, hit: /ရိုက်|နှိပ်စက်|ခြိမ်းခြောက်|စော်ကား|폭행|성폭력/i, home: /အိမ်|စပေါ်|စရန်|ငှား|보증금|월세|전세|rent/i, work: /အလုပ်|E-9|အလုပ်ရှင်|알바|취업|job/i
 };
 export function related(q) { const t = texts(); return Object.keys(TOPIC).filter(k => TOPIC[k].test(q) && t[k]).slice(0, 4).map(k => t[k].slice(0, 3500)); }
 export function named(q) {
