@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ကိုရီးယား နိုင်ငံခြားသား မြေပုံ</title>
-<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts by nationality and visa type, search districts, see rankings, and find the immigration office in charge. A school map shows which universities can use a VCL (visa confirmation letter) or e-visa for Myanmar students. Tabs give a document checklist for new students, visa points calculators (E-7-4, F-2-7), Korean phrases and ready messages, and help on work, renting and phone lines. Burmese interface, orange-red map on a deep teal sea.">
+<meta name="claude:search" content="Interactive choropleth map of South Korea's districts showing how many Myanmar nationals and foreigners live in each one. City and district names are written on the map in Korean or English. Hover or tap a district for its counts by nationality and visa type, search districts, see rankings, and find the immigration office in charge. A school finder lists universities by city and district and shows which universities can use a VCL (visa confirmation letter) or e-visa for Myanmar students. Tabs give a document checklist for new students, visa points calculators (E-7-4, F-2-7), Korean phrases and ready messages, and help on work, renting and phone lines. Burmese interface, orange-red map on a deep teal sea.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10272d);--ink:light-dark(#12272c,#f1f5f4);--dim:light-dark(#53666b,#a9bcbf);--line:light-dark(#d9e0e1,#2b464d);--sea:#0f4652;--hot:#d85d3a;--soft:light-dark(#fff1e7,#1d3b43);--good:light-dark(#0b7a4b,#6fdca8);--bad:light-dark(#b3261e,#ff9d8f)}
@@ -56,10 +56,14 @@ nav a{display:grid;place-items:center;text-align:center;min-height:46px;color:in
 .tel{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tel a{font-weight:700;font-size:18px;line-height:1.4;color:inherit}.tel p{margin:0;font-size:15px}
 .warn{background:var(--soft);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:15px}
 .pair{margin:0 0 10px}.pair button{min-height:44px;font-size:15px}
-.school #g path{fill:#f3dfcc}#pins g{cursor:pointer}#pins circle{stroke:#fff;stroke-width:1.5}#pins circle:first-child{stroke:none}#pins .cross{stroke:#fff;stroke-width:2;fill:none}#pins .on circle:nth-child(2){stroke:#ffd84a;stroke-width:4}
+.school #g path{fill:#f3dfcc}.school #g path.sg{fill:#f2b48a;stroke-width:2}#pins g{cursor:pointer}#pins circle{stroke:#fff;stroke-width:1.5}#pins circle:first-child{stroke:none}#pins .cross{stroke:#fff;stroke-width:2;fill:none}#pins .on circle:nth-child(2){stroke:#ffd84a;stroke-width:4}
 .pick p b,.pick td b{display:inline}.pick{border:2px solid #0b5fa5}.sn{font-size:18px}.rt{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}.rt th,.rt td{text-align:center;padding:8px 4px;border-bottom:1px solid var(--line)}.rt th:first-child,.rt td:first-child{text-align:left}.yes{color:var(--good)}.nope{color:var(--bad)}
 .rail{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}.rail ul{list-style:none;margin:6px 0 12px;padding:0}.rail li{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.55}.rail li p{margin:4px 0}.rail li b{display:inline}.rail details{border-top:1px solid var(--line);padding:10px 0}.rail summary{cursor:pointer;min-height:32px;line-height:1.55}.rail em{font-style:normal;font-size:12px;font-weight:700;background:#0b5fa5;color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px}
 #stops{pointer-events:none}#stops path{stroke:#1c1c1c;stroke-width:2;stroke-dasharray:5 4;fill:none}#stops rect{fill:#0a7a4b;stroke:#fff;stroke-width:1.5}#stops text{font-size:13px;font-weight:700;text-anchor:middle;fill:#0a4d31;stroke:#fff;stroke-width:3.5;paint-order:stroke}
+.tag{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:3px 4px 0 0}.tag.ecu{background:#0b5fa5;border-color:#0b5fa5;color:#fff}.tag.no{background:#111;color:#fff;border-color:#555}
+.dir h3,.gh{font-size:15px;margin:18px 0 6px}.dir button,#sback{font-size:14px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:none;color:inherit;padding:4px 10px;margin:0 6px 6px 0;cursor:pointer}.dir button b{color:var(--hot)}.dir button:hover,#sback:hover{background:var(--soft)}
+#alert{display:block;background:#fff1cc;color:#3a2a00;border:1px solid #e3b341;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.55;text-decoration:none}#alert[hidden]{display:none}
+.sos ol{padding-left:22px;margin:6px 0}.sos li{margin:6px 0}.say{background:var(--soft);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
 .srow{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:48px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:8px 0;cursor:pointer;font-size:15px;line-height:1.45}.srow i{width:12px;height:12px;border-radius:50%}
 .fld{display:block;margin:12px 0;font-size:15px}.fld select,.fld input,textarea{margin-top:4px}textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:10px 12px;font:16px/1.6 "Noto Sans KR",sans-serif;resize:vertical}
 .tick{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}.tick input{width:22px;height:22px;min-height:0;margin:2px 0 0;padding:0;accent-color:#ad3220}.tick small{color:var(--dim);font-size:14px}
@@ -87,7 +91,8 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <div id="tip" hidden></div>
 </section>
 <aside id="side">
-<nav id="nav" aria-label="ကဏ္ဍများ"><a href="#people">လူဦးရေ</a><a href="#schools">ECU ကျောင်း</a><a href="#student">ကျောင်းလာမယ်</a><a href="#points">Visa အမှတ်</a><a href="#office">လဝကရုံး</a><a href="#work">အလုပ်</a><a href="#home">အိမ်ငှား</a><a href="#korean">ကိုရီးယားစာ</a><a href="#phone">အကူအညီဖုန်း</a></nav>
+<a id="alert" href="#phone" hidden></a>
+<nav id="nav" aria-label="ကဏ္ဍများ"><a href="#people">လူဦးရေ</a><a href="#schools">ကျောင်းရှာရန်</a><a href="#student">ကျောင်းလာမယ်</a><a href="#points">Visa အမှတ်</a><a href="#office">လဝကရုံး</a><a href="#work">အလုပ်</a><a href="#home">အိမ်ငှား</a><a href="#korean">ကိုရီးယားစာ</a><a href="#phone">အကူအညီ</a></nav>
 <div data-tab="people">
 <h1>ကိုရီးယားမှာ မြန်မာ ဘယ်မြို့နယ်မှာ ဘယ်နှယောက်ရှိလဲ</h1>
 <div class="seg"><button id="bmy">မြန်မာ</button><button id="ball">နိုင်ငံခြားသားအားလုံး</button></div>
@@ -107,7 +112,7 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <div class="warn">ရုံးမသွားခင် <a href="https://www.hikorea.go.kr">HiKorea</a> မှာ ရက်ချိန်းယူပါ (방문예약)။ မသေချာရင် 1345 ကို မြန်မာလို မေးလို့ရပါတယ်။ နိုင်ငံကူးလက်မှတ်နဲ့ 외국인등록증 ယူသွားပါ။</div>
 <p class="dim">ရုံးစာရင်း: <a href="https://www.immigration.go.kr/immigration/2057/subview.do">출입국·외국인정책본부</a>, <span id="ochk"></span> မှာ စစ်ထားသည်။</p>
 </div>
-<div data-tab="schools" class="guide" hidden><h1>VCL ထုတ်ပေးနိုင်တဲ့ ECU တက္ကသိုလ်များ</h1><p class="lead">အစက်ကလေးကို နှိပ်ရင် မြန်မာကျောင်းသားအတွက် ဘယ်လမ်းကြောင်းနဲ့ visa လျှောက်လို့ရလဲ ပေါ်ပါမယ်။</p><div id="box-schools"></div></div>
+<div data-tab="schools" class="guide" hidden><h1>မြို့နယ်အလိုက် ကျောင်းရှာရန် (D-4, D-2, ECU)</h1><p class="lead">မြေပုံပေါ်က မြို့နယ်ကို နှိပ်ပါ။ ဒါမှမဟုတ် အောက်မှာ ရွေးပါ။</p><div id="box-schools"></div></div>
 <div data-tab="student" class="guide" hidden><h1>မြန်မာကနေ ကိုရီးယားကို ကျောင်းလာမယ့်သူများအတွက်</h1><p class="lead">ကိုယ့်အခြေအနေကို ရွေးပါ။ ရန်ကုန် ကိုရီးယားသံရုံးမှာ တင်ရမယ့် စာရွက်စာရင်းကို ထုတ်ပေးပါမယ်။ အမှန်ခြစ်ထားတာ ဒီဖုန်းမှာ သိမ်းထားပါတယ်။</p><div id="box-student"></div></div>
 <div data-tab="points" class="guide" hidden><h1>Visa အမှတ် တွက်ရန်</h1><div id="box-points"></div></div>
 <div data-tab="korean" class="guide" hidden><h1>ဘာသာစကား အကူအညီ</h1><div id="box-korean"></div></div>
@@ -136,7 +141,9 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}footer a{color:inherit}fo
 <a class="btn go" href="https://www.easylaw.go.kr">ဥပဒေ ရှင်းလင်းချက် (easylaw)</a><a class="btn" href="https://www.hikorea.go.kr">HiKorea လိပ်စာပြောင်း</a>
 </div>
 <div data-tab="phone" class="guide" hidden>
-<h1>အကူအညီ ဖုန်းနံပါတ်များ</h1>
+<h1>အကူအညီလိုရင်</h1><p class="lead">ကိုယ့်ပြဿနာကို နှိပ်ပါ။ ဘာလုပ်ရမလဲ၊ ဘယ်ကိုဖုန်းဆက်ရမလဲ ပေါ်ပါမယ်။</p>
+<div id="box-sos"></div>
+<h2>ဖုန်းနံပါတ်များ</h2>
 <div class="tel"><a href="tel:119">119</a><p><b>မီး၊ ဆေးရုံကား၊ အရေးပေါ်လူနာ</b><br>၂၄ နာရီ၊ စကားပြန် ချိတ်ပေးနိုင်</p></div>
 <div class="tel"><a href="tel:112">112</a><p><b>ရဲ</b><br>ရိုက်နှက်မှု၊ ခိုးမှု၊ လိမ်လည်မှု</p></div>
 <div class="tel"><a href="tel:1345">1345</a><p><b>လဝက၊ visa (မြန်မာလိုရ)</b><br>ကြားရက် ၉ နာရီမှ ည ၁၀ နာရီ။ ညနေ ၆ နာရီနောက်ပိုင်း ကိုရီးယား၊ အင်္ဂလိပ်၊ တရုတ်ပဲ ရပါတယ်။ လစာမရ၊ နှိပ်စက်၊ passport သိမ်းခံရရင် တိုင်ကြားတဲ့ လိုင်း (1번) ရှိပါတယ်။</p></div>
@@ -212,7 +219,8 @@ function card(){
   }
   $('card').innerHTML=`<header><div><b>${r?esc(full(r)):'ကိုရီးယား တစ်ပြည်လုံး'}</b><br><small>${r?esc(r.en):'မြေပုံပေါ်က မြို့နယ်ကို ထောက်ကြည့်ပါ၊ နှိပ်ရင် အသေးစိတ်ပေါ်ပါမယ်'}</small></div>${r?'<button id="x" aria-label="ပိတ်ရန်">×</button>':''}</header>
 <div class="nums"><div><small>မြန်မာ</small><strong>${f(m)}</strong><small>ကျား ${f(man[1])} · မ ${f(m-man[1])}</small></div><div><small>နိုင်ငံခြားသားအားလုံး</small><strong>${f(t)}</strong><small>ကျား ${f(man[0])} · မ ${f(t-man[0])}</small></div></div>
-<div class="seg pair"><button id="byn" aria-pressed="${st.by==='n'}">နိုင်ငံအလိုက်</button><button id="byv" aria-pressed="${st.by==='v'}">Visa အလိုက်</button></div>${body}${r?`<br><a class="btn" href="#office">ဒီမြို့နယ်ရဲ့ လဝကရုံး</a>`:''}`;
+<div class="seg pair"><button id="byn" aria-pressed="${st.by==='n'}">နိုင်ငံအလိုက်</button><button id="byv" aria-pressed="${st.by==='v'}">Visa အလိုက်</button></div>${body}${r?`<br><a class="btn" href="#office">ဒီမြို့နယ်ရဲ့ လဝကရုံး</a><a class="btn" id="c-s" href="#schools">ဒီမြို့က ကျောင်းများ</a>`:''}`;
+  if($('c-s'))$('c-s').onclick=()=>window.kfm.region?.(st.r);
   $('byn').onclick=()=>{st.by='n';card();$('byn').focus()};$('byv').onclick=()=>{st.by='v';card();$('byv').focus()};
   office();
   if(r)$('x').onclick=()=>pick(-1);
@@ -269,7 +277,7 @@ svg.addEventListener('wheel',e=>{e.preventDefault();const s=box();zoom(Math.exp(
 const P=new Map();let moved=0,down=null;
 function show(i,e){
   const r=R[i],s=$('map').getBoundingClientRect(),m=r.n[MY]||0;
-  tip.innerHTML=`<b>${esc(full(r))}</b><div><span>မြန်မာ</span><strong>${f(m)}</strong></div><div><span>နိုင်ငံခြားသား</span><strong>${f(r.t)}</strong></div>`+(st.c>=0&&st.c!==MY?`<div><span>${esc(cn(st.c))}</span><strong>${f(val(r,st.c))}</strong></div>`:'');
+  tip.innerHTML=svg.classList.contains('school')?window.kfm.hint(i):`<b>${esc(full(r))}</b><div><span>မြန်မာ</span><strong>${f(m)}</strong></div><div><span>နိုင်ငံခြားသား</span><strong>${f(r.t)}</strong></div>`+(st.c>=0&&st.c!==MY?`<div><span>${esc(cn(st.c))}</span><strong>${f(val(r,st.c))}</strong></div>`:'');
   tip.hidden=false;const x=e.clientX-s.x,y=e.clientY-s.y,w=tip.offsetWidth,h=tip.offsetHeight;
   tip.style.left=Math.max(8,Math.min(s.width-w-8,x+16+w>s.width?x-w-16:x+16))+'px';tip.style.top=Math.max(8,y+16+h>s.height?y-h-16:y+16)+'px';
 }
@@ -282,7 +290,7 @@ addEventListener('pointermove',e=>{
   else{const o=[...P].find(([k])=>k!==e.pointerId)[1],s=box(),d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);moved=99;if(d0)zoom(d1/d0,o[0]-s.x,o[1]-s.y)}
   P.set(e.pointerId,[e.clientX,e.clientY]);
 });
-addEventListener('pointerup',e=>{if(!P.delete(e.pointerId))return;if(moved<=6&&!P.size){if(down!=null){pick(+down);show(+down,e)}else pick(-1)}});
+addEventListener('pointerup',e=>{if(!P.delete(e.pointerId))return;if(moved<=6&&!P.size){if(down!=null){if(svg.classList.contains('school'))window.kfm.region(+down,true);else pick(+down);show(+down,e)}else pick(-1)}});
 addEventListener('pointercancel',e=>P.delete(e.pointerId));
 /* tabs */
 $('osel').innerHTML='<option value="-1">မြို့နယ်ရွေးရန်</option>'+[...new Set(R.map(r=>r.sido))].map(sd=>`<optgroup label="${esc(sd)}">`+R.map((r,i)=>[r,i]).filter(([r])=>r.sido===sd).sort((a,b)=>a[0].name.localeCompare(b[0].name,'ko')).map(([r,i])=>`<option value="${i}">${esc(r.name||'세종시')} · ${esc(r.en)}</option>`).join('')+'</optgroup>').join('');
@@ -321,7 +329,7 @@ const hot=window.claude?.hot;function save(){hot?.snapshot?.(()=>({c:st.c>=1000?
 function start(d){if(d&&'c'in d){const v=D.visas.indexOf(d.c),k=C.indexOf(d.c);st.c=k<0&&v>=0?1000+v:k;st.q=d.q||'';$('q').value=st.q}paint()}
 hot?.ready?hot.ready(start):start(hot?.data);
 route();
-Object.assign(window.kfm,{fit,pad,home:V.all,refresh:()=>{put();route()}});
+Object.assign(window.kfm,{R,locate,fit,pad,home:V.all,refresh:()=>{put();route()}});
 const ro=new ResizeObserver(()=>last&&fit(last));last=V.all;ro.observe(svg);
 }
 </script>
@@ -329,5 +337,6 @@ const ro=new ResizeObserver(()=>last&&fit(last));last=V.all;ro.observe(svg);
 <script src="schools.js"></script>
 <script src="stations.js"></script>
 <script src="schoolmap.js"></script>
+<script src="sos.js"></script>
 </body>
 </html>
